@@ -170,6 +170,7 @@ const TRIPLES = [
   ["On Android, install Pennywise and use Share on a text in your Messages app to send it here directly.", "Sur Android, installez Pennywise et utilisez Partager sur un SMS dans votre application Messages pour l’envoyer ici directement.", "على أندرويد، ثبّت Pennywise واستخدم «مشاركة» على الرسالة في تطبيق الرسائل لإرسالها إلى هنا مباشرة."],
   ["Paiement par carte de 250,00 MAD chez MARJANE le 12/11/2026", "Paiement par carte de 250,00 MAD chez MARJANE le 12/11/2026", "تم أداء 250,00 درهم بالبطاقة لدى MARJANE بتاريخ 12/11/2026"],
   ["Cash withdrawal", "Retrait d’espèces", "سحب نقدي"], ["Money received", "Argent reçu", "مبلغ مستلم"], ["Card payment", "Paiement par carte", "أداء بالبطاقة"],
+  ["Move to your account", "Virement vers votre compte", "تحويل إلى حسابك"],
   ["Add this one", "Ajouter celle-ci", "أضف هذه"], ["To {a}", "Vers {a}", "إلى {a}"], ["Already added", "Déjà ajoutée", "مضافة مسبقاً"], ["Not understood", "Non compris", "غير مفهومة"],
   ["{n} transaction to add", "{n} transaction à ajouter", () => "معاملة واحدة للإضافة"], ["{n} transactions to add", "{n} transactions à ajouter", "{n} معاملات للإضافة"],
   ["{n} message not understood", "{n} message non compris", () => "رسالة واحدة غير مفهومة"], ["{n} messages not understood", "{n} messages non compris", "{n} رسائل غير مفهومة"],
