@@ -85,6 +85,7 @@ Track spending, plan bills, grow savings and print clear reports, with no bank c
 - Income and expenses with categories, payment method, notes and up to 8 tags
 - **Split** one receipt across several categories
 - **Multiple accounts** (bank, cash, card) with opening balances. Transfers between accounts never change your total.
+- **Paste bank SMS**: copy the payment texts your bank sends (one or many at once) and paste them into Pennywise (Transactions → Paste SMS). It reads the amount, shop, date and whether money went out or came in, guesses the category, skips duplicates and ignores balances, card numbers and one-time codes. A cash withdrawal becomes a move to your Cash account. You check everything before it's added, and nothing leaves the device. On Android, an installed Pennywise also appears in the share menu, so you can share a text straight from Messages.
 - **Bank CSV import**: match the columns, preview, then import. It handles `;` or `,` separators, `DD/MM/YYYY` dates, `1 234,56` amounts and separate debit/credit columns, skips duplicates and guesses categories.
 - **Undo** for every change, by button (8 seconds) or `Ctrl/Cmd + Z`
 
@@ -158,6 +159,7 @@ The tests use Node's built-in test runner with jsdom and fake-indexeddb. They co
 | `features.js` | Categories, CSV import, filters, tags, splits, recurring manager, safe to spend, welcome guide |
 | `accounts.js` | Accounts and transfers between them |
 | `upcoming.js` | Upcoming bills, reminders and recurring costs |
+| `sms.js` | Paste bank SMS: reads payment texts and adds them after you check |
 | `pots.js` | Pots: importance order, due-date reminders, filling a pot from less important ones, pot editing |
 | `report.js` | Reports, printable A4 version and CSV export |
 | `i18n.js`, `i18n-landing.js` | English, French and Arabic translations |

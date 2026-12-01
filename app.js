@@ -151,6 +151,7 @@ async function unlockApp() {
   document.body.classList.add("app-unlocked");
   expandRecurringTransactions();
   render();
+  if (typeof openSharedSms === "function") openSharedSms(); // text shared from another app
 }
 
 async function initAuth() {

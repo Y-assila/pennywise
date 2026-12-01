@@ -5,6 +5,7 @@
   "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
+  "share_target": { "action": "app.html", "method": "GET", "params": { "title": "sms_title", "text": "sms" } },
   "background_color": "#10171a",
   "theme_color": "#10171a",
   "icons": [
