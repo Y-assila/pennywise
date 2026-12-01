@@ -318,3 +318,32 @@ img.brand-mark { display: block; flex: none; width: 30px; height: 30px; padding:
 /* The wordmark is set lowercase; the name stays "Pennywise" in the page text and in sentences. */
 .brand > span, .mobile-brand { text-transform: lowercase; letter-spacing: -0.035em; }
 .mobile-brand { gap: 8px; }
+
+/* ---------- Paste bank SMS ---------- */
+#smsText { width: 100%; resize: vertical; min-height: 110px; font: inherit; line-height: 1.45; }
+.sms-shortcut { display: block; margin: -4px 0 10px; padding: 2px 0; font-size: 13px; }
+.sms-review { margin: 12px 0; }
+.sms-list { display: grid; gap: 6px; max-height: 44vh; overflow-y: auto; }
+.sms-row { display: grid; grid-template-columns: auto 52px minmax(0, 1fr) minmax(0, 150px) auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.sms-row.off { opacity: .55; }
+.sms-row .sms-date { font-size: 12px; color: var(--muted); }
+.sms-row .sms-notes, .sms-row select { min-width: 0; padding: 6px 8px; font-size: 13px; }
+.sms-row .sms-dup { grid-column: 3 / -1; color: var(--muted); font-size: 11.5px; }
+.sms-unread { margin-top: 10px; font-size: 13px; }
+.sms-unread p { margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--muted) 10%, transparent); overflow-wrap: anywhere; }
+.sms-unread p.muted { background: none; padding: 0; }
+@media (max-width: 560px) {
+  .sms-row { grid-template-columns: auto 1fr auto; grid-template-areas: "check date amount" "notes notes notes" "cat cat cat" "dup dup dup"; row-gap: 6px; padding: 8px; }
+  .sms-row > input[type="checkbox"] { grid-area: check; }
+  .sms-row .sms-date { grid-area: date; }
+  .sms-row .transaction-amount { grid-area: amount; }
+  .sms-row .sms-notes { grid-area: notes; }
+  .sms-row select, .sms-row .badge { grid-area: cat; justify-self: stretch; }
+  .sms-row .sms-dup { grid-area: dup; }
+  .sms-list { max-height: none; }
+}
+#smsText { font-weight: 400; font-size: 13.5px; }
+.sms-row .sms-notes, .sms-row select { height: 36px; min-height: 36px; }
+.sms-row > input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; margin: 0; }
+#smsModal .form-row { align-items: end; }
+#smsPaste { align-self: end; height: 44px; min-height: 0; }
