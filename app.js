@@ -609,4 +609,17 @@ window.addEventListener("focus", () => refreshToday());
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeModals(); if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z" && unlocked && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) { event.preventDefault(); undoLast(); } });
 initAuth();
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(error => console.warn("Offline mode unavailable.", error));
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  // A home-screen app on iPhone is often resumed rather than reopened, so check for a new version each time it comes back.
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(registration => {
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") registration.update().catch(() => {}); });
+  }).catch(error => console.warn("Offline mode unavailable.", error));
+  // When a new version takes over: reload now on the lock screen, otherwise the next time the app is reopened,
+  // so nothing being typed is lost. Everything is already saved.
+  let hadController = Boolean(navigator.serviceWorker.controller), updateReady = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) { hadController = true; return; } // first install, not an update
+    if (!unlocked) location.reload(); else updateReady = true;
+  });
+  document.addEventListener("visibilitychange", () => { if (updateReady && document.visibilityState === "visible") location.reload(); });
+}
