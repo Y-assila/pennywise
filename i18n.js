@@ -178,6 +178,8 @@ const TRIPLES = [
   ["Add {n} transaction", "Ajouter {n} transaction", () => "أضف معاملة واحدة"], ["Add {n} transactions", "Ajouter {n} transactions", "أضف {n} معاملات"],
   ["{n} transaction added from SMS.", "{n} transaction ajoutée depuis un SMS.", () => "أُضيفت معاملة واحدة من رسالة."], ["{n} transactions added from SMS.", "{n} transactions ajoutées depuis des SMS.", "أُضيفت {n} معاملات من الرسائل."],
   ["Paste with a long press in the box (or Ctrl+V).", "Collez avec un appui long dans la zone (ou Ctrl+V).", "الصق بالضغط المطوّل داخل الخانة (أو Ctrl+V)."],
+  ["Edit transaction", "Modifier la transaction", "تعديل المعاملة"],
+  ["Filters", "Filtres", "عوامل التصفية"], ["Filters ({n})", "Filtres ({n})", "عوامل التصفية ({n})"], ["Delete transaction", "Supprimer la transaction", "حذف المعاملة"],
   ["Transaction added.", "Transaction ajoutée.", "تمت إضافة المعاملة."], ["Income added — savings rule applied.", "Revenu ajouté — règle d’épargne appliquée.", "تمت إضافة الدخل — طُبّقت قاعدة الادخار."], ["Transaction updated.", "Transaction mise à jour.", "تم تحديث المعاملة."], ["Transaction deleted.", "Transaction supprimée.", "تم حذف المعاملة."],
   ["Enter a valid amount and date.", "Saisissez un montant et une date valides.", "أدخل مبلغاً وتاريخاً صالحين."], ["Goal created. You’ve got this!", "Objectif créé. Vous allez y arriver !", "تم إنشاء الهدف. أنت قادر على ذلك!"],
   ["Goal deleted. Saved money returned to your balance.", "Objectif supprimé. L’argent épargné est revenu sur votre solde.", "تم حذف الهدف. عاد المال المدخر إلى رصيدك."], ["Pot deleted. Saved money returned to your balance.", "Cagnotte supprimée. L’argent épargné est revenu sur votre solde.", "تم حذف الحصّالة. عاد المال المدخر إلى رصيدك."],
@@ -299,7 +301,9 @@ function applyLanguageAttributes() {
   document.documentElement.classList.toggle("lang-ar", currentLang === "ar");
   const pageTitle = document.title; if (!applyLanguageAttributes.base) applyLanguageAttributes.base = pageTitle;
   document.title = tr(applyLanguageAttributes.base === "Pennywise — Money, made clearer" ? "Pennywise — Money, made clearer" : "Pennywise — Personal finance tracker");
-  document.querySelectorAll("img[data-shot]").forEach(img => { img.src = `screens/${img.dataset.shot}-${currentLang}.webp`; });
+  // Phones get phone screenshots: a computer screenshot shrunk to a phone's width is too small to read.
+  const phoneShots = window.matchMedia?.("(max-width: 620px)").matches;
+  document.querySelectorAll("img[data-shot]").forEach(img => { img.src = `screens/${img.dataset.shot}-${currentLang}${phoneShots ? "-phone" : ""}.webp`; if (phoneShots) { img.width = 780; img.height = 1120; } });
   const meta = document.querySelector('meta[name="description"]'); if (meta) { if (!meta.__en) meta.__en = meta.getAttribute("content"); meta.setAttribute("content", tr(meta.__en)); }
 }
 function setLanguage(next, rerender = true) {
