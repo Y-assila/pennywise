@@ -14,7 +14,7 @@ const smsBalanceWords = /(solde|disponible|balance|available|plafond|limit|reste
 const smsSkipWords = /(\bcode\b|\botp\b|mot de passe|password|v[ée]rification|verification|\bpin\b|رمز|كلمة السر)/i;
 const smsIncomeWords = /(en votre faveur|re[çc]u|cr[ée]dit[ée]|credited|received|deposit|versement|vers[ée]|salaire|virement entrant|إيداع|تحويل وارد|توصلتم|استلمتم|تم إيداع|لفائدتكم)/i;
 const smsWithdrawWords = /(retrait|\bgab\b|\bdab\b|\batm\b|withdrawal|cash ?out|سحب)/i;
-const smsExpenseWords = /(paiement|payement|achat|d[ée]bit|pr[ée]l[èe]vement|purchase|payment|paid|spent|virement [ée]mis|virement vers|transaction|\btpe\b|e-?commerce|أداء|شراء|دفع|خصم|اقتطاع)/i;
+const smsExpenseWords = /(paiement|payement|achat|d[ée]bit|pr[ée]l[èe]vement|purchase|payment|paid|spent|virement [ée]mis|virement vers|en faveur de|au profit de|b[ée]n[ée]ficiaire|transfer to|sent to|transaction|\btpe\b|e-?commerce|أداء|شراء|دفع|خصم|اقتطاع)/i;
 const smsNotMerchant = new Set(["MAD", "DH", "DHS", "CB", "TPE", "GAB", "DAB", "ATM", "OTP", "SMS", "CIH", "BMCE", "BOA", "BANK", "BANQUE", "BP", "CDM", "SG", "AWB", "CFG", "BCP", "CAM", "ATTIJARIWAFA", "BARID", "POPULAIRE", "CARTE", "VISA", "MASTERCARD", "LE", "LA", "DE", "DU", "AU", "EUR", "USD"]);
 
 // Splits pasted text into messages: blank lines separate messages; without them, each line with an amount is one.
@@ -24,7 +24,10 @@ function splitSms(text) {
   if (blocks.length > 1) return blocks;
   const lines = clean.split("\n").map(l => l.trim()).filter(Boolean);
   const amountLine = new RegExp(`(${smsNumber})\\s*(${smsCurrency()})|(${smsCurrency()})\\s*(${smsNumber})`, "i");
-  return lines.length > 1 && lines.filter(l => amountLine.test(l)).length > 1 ? lines : [clean.replace(/\n/g, " ")];
+  if (lines.length < 2) return [clean];
+  // One message per line when several lines have amounts, or when every line stands alone (a payment, a code…).
+  if (lines.filter(l => amountLine.test(l)).length > 1 || lines.every(l => smsSkipWords.test(l) || parseSms(l))) return lines;
+  return [clean.replace(/\n/g, " ")];
 }
 
 function smsAmount(text) {
@@ -51,8 +54,8 @@ function smsDate(text) {
 }
 
 function smsMerchant(text) {
-  const stop = "(?=\\s+(?:le|on|du|en date|par|via|avec|pour|بتاريخ|يوم|في)\\s|\\s+\\d{1,2}[\\/.\\-]\\d|[,;.!\\n(]|\\s*$)";
-  const after = new RegExp(`(?:\\bchez\\b|\\baupr[èe]s de\\b|\\bat\\b|\\bà\\b|\\bmarchand\\b|\\bcommer[çc]ant\\b|لدى|عند)\\s*:?\\s+([^\\n,;]{2,40}?)${stop}`, "i");
+  const stop = "(?=\\s+(?:le|on|du|en date|par|via|avec|pour|a bien|a [ée]t[ée]|est|sera|has been|was|بتاريخ|يوم|في)(?:\\s|$)|\\s+\\d{1,2}[\\/.\\-]\\d|[,;.!\\n(]|\\s*$)";
+  const after = new RegExp(`(?:\\ben faveur de\\b|\\bau profit de\\b|\\bb[ée]n[ée]ficiaire\\s*:?|\\bvers\\b|\\bto\\b|\\bchez\\b|\\baupr[èe]s de\\b|\\bat\\b|\\bà\\b|\\bmarchand\\b|\\bcommer[çc]ant\\b|لدى|عند|لفائدة)\\s*:?\\s+([^\\n,;]{2,40}?)${stop}`, "i");
   const found = text.match(after);
   if (found && !/^\d/.test(found[1].trim())) return found[1].trim();
   const caps = (text.match(/\b[A-Z][A-Z0-9&'\-]{1,}(?:\s+[A-Z0-9&'\-]{2,}){0,3}\b/g) || []).map(s => s.split(/\s+/).filter(w => !smsNotMerchant.has(w) && !/^\d+$/.test(w)).join(" ")).filter(s => s.length > 1);
@@ -73,33 +76,44 @@ function parseSms(message) {
 }
 
 /* ---------- Review dialog ---------- */
-let smsItems = [];
+let smsItems = [], smsUnread = [];
 const cashAccount = from => data.accounts.find(a => a.kind === "cash" && a.id !== from);
+// One of your own accounts named in the message ("en faveur de SAVINGS …"): the money moved, it wasn't spent.
+const smsGenericWords = new Set(["account", "compte", "main", "my", "mon", "ma", "the", "bank", "banque", "card", "carte"]);
+function ownAccountIn(text, from) {
+  const lower = String(text || "").toLowerCase();
+  return data.accounts.find(a => a.id !== from && tr(a.name).toLowerCase().split(/[^\p{L}\d]+/u).concat(a.name.toLowerCase().split(/[^\p{L}\d]+/u))
+    .some(word => word.length >= 3 && !smsGenericWords.has(word) && new RegExp(`(^|[^\\p{L}])${word}([^\\p{L}]|$)`, "u").test(lower)));
+}
 
 function readSmsText() {
   const account = $("#smsAccount").value || data.accounts[0].id, cash = cashAccount(account);
   const existing = new Set(data.transactions.map(t => `${t.date}|${t.type}|${t.amount.toFixed(2)}`));
   const existingTransfers = new Set(data.accountTransfers.map(t => `${t.date}|${t.amount.toFixed(2)}|${t.from}|${t.to}`));
-  const unread = [];
+  smsUnread = [];
   smsItems = splitSms($("#smsText").value).map(message => {
-    const item = parseSms(message); if (!item) { unread.push(message); return null; }
-    if (item.kind === "withdrawal" && cash) { item.transfer = { from: account, to: cash.id }; item.duplicate = existingTransfers.has(`${item.date}|${item.amount.toFixed(2)}|${account}|${cash.id}`); }
-    else { item.category = guessCategory(item.type, `${item.notes} ${item.text}`, "", "Other"); item.duplicate = existing.has(`${item.date}|${item.type}|${item.amount.toFixed(2)}`); }
+    const item = parseSms(message); if (!item) { smsUnread.push(message); return null; }
+    item.category = guessCategory(item.type, `${item.notes} ${item.text}`, "", "Other");
+    const own = item.type === "expense" && (item.kind === "withdrawal" ? cash : ownAccountIn(item.notes, account));
+    if (own) { item.transfer = { from: account, to: own.id }; item.duplicate = existingTransfers.has(`${item.date}|${item.amount.toFixed(2)}|${account}|${own.id}`); }
+    else item.duplicate = existing.has(`${item.date}|${item.type}|${item.amount.toFixed(2)}`);
     item.include = !item.duplicate;
     return item;
   }).filter(Boolean);
-  renderSmsReview(unread);
+  renderSmsReview();
 }
 
-function renderSmsReview(unread = []) {
-  const box = $("#smsReview");
+function renderSmsReview() {
+  const box = $("#smsReview"), unread = smsUnread, from = $("#smsAccount").value || data.accounts[0].id;
   if (!smsItems.length && !unread.length) { box.innerHTML = ""; $("#smsAdd").disabled = true; return; }
-  const options = (type, selected) => (type === "income" ? incomeCategories : expenseCategories).map(c => `<option value="${h(c)}"${c === selected ? " selected" : ""}>${h(tr(c))}</option>`).join("");
+  // Money out can also be a move to one of your own accounts (savings, cash…), which is not spending.
+  const options = item => (item.type === "income" ? incomeCategories : expenseCategories).map(c => `<option value="${h(c)}"${!item.transfer && c === item.category ? " selected" : ""}>${h(tr(c))}</option>`).join("")
+    + (item.type === "expense" && data.accounts.length > 1 ? `<optgroup label="${h(tr("Move to your account"))}">${data.accounts.filter(a => a.id !== from).map(a => `<option value="account:${h(a.id)}"${item.transfer?.to === a.id ? " selected" : ""}>${h(tr("To {a}", { a: tr(a.name) }))}</option>`).join("")}</optgroup>` : "");
   const rows = smsItems.map((item, i) => `<div class="sms-row${item.include ? "" : " off"}">
       <input type="checkbox" data-sms-include="${i}" ${item.include ? "checked" : ""} aria-label="${h(tr("Add this one"))}">
       <span class="sms-date">${h(dateAtNoon(item.date).toLocaleDateString(locale(), { day: "numeric", month: "short" }))}</span>
       <input class="sms-notes" data-sms-notes="${i}" value="${h(item.notes)}" aria-label="${h(tr("Description"))}">
-      ${item.transfer ? `<span class="badge">${h(tr("To {a}", { a: accountLabel(item.transfer.to) }))}</span>` : `<select data-sms-category="${i}" aria-label="${h(tr("Category"))}">${options(item.type, item.category)}</select>`}
+      <select data-sms-category="${i}" aria-label="${h(tr("Category"))}">${options(item)}</select>
       <strong class="transaction-amount ${item.transfer ? "" : item.type}"><bdi dir="ltr">${h((item.transfer ? "" : item.type === "income" ? "+" : "−") + money(item.amount))}</bdi></strong>
       ${item.duplicate ? `<small class="sms-dup">${h(tr("Already added"))}</small>` : ""}
     </div>`).join("");
@@ -130,7 +144,12 @@ $("#smsPaste").onclick = async () => {
 $("#smsReview").addEventListener("change", event => {
   const t = event.target, include = t.dataset.smsInclude, category = t.dataset.smsCategory;
   if (include !== undefined) { smsItems[include].include = t.checked; renderSmsReview(); }
-  if (category !== undefined) smsItems[category].category = t.value;
+  if (category !== undefined) {
+    const item = smsItems[category], from = $("#smsAccount").value || data.accounts[0].id;
+    if (t.value.startsWith("account:")) item.transfer = { from, to: t.value.slice(8) };
+    else { delete item.transfer; item.category = t.value; }
+    renderSmsReview();
+  }
 });
 $("#smsReview").addEventListener("input", event => { const i = event.target.dataset.smsNotes; if (i !== undefined) smsItems[i].notes = event.target.value.slice(0, 240); });
 $("#smsAdd").onclick = () => {

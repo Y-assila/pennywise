@@ -110,3 +110,42 @@ test("text shared from another app opens the dialog once the app is unlocked", (
   assert.equal(run("sharedSms"), "", "it is used only once");
   run("unlocked = false; closeModals()");
 });
+
+test("CIH instant transfer: \"en faveur de\" is money out to the named recipient", () => {
+  run("syncCategories()");
+  const item = parse("Le virement instantané d'un montant de 300 MAD en faveur de SAVINGS SARA a bien été traité.");
+  assert.equal(item.type, "expense");
+  assert.equal(item.amount, 300);
+  assert.equal(item.notes, "SAVINGS SARA", "the name stops before \"a bien été traité\"");
+  assert.equal(item.date, run("todayKey()"), "no date in the text means today");
+  const ok = parse("Virement reçu en votre faveur de 1 500,00 MAD de AHMED le 02/11/2026");
+  assert.equal(ok.type, "income", "\"en votre faveur\" is still money in");
+});
+
+test("a transfer to one of your own accounts becomes a move, not spending", () => {
+  setData({ accounts: [{ id: "main", name: "Main account", kind: "bank", opening: 5000 }, { id: "sav", name: "Savings", kind: "bank", opening: 0 }], transactions: [] });
+  run("openSms()");
+  document.querySelector("#smsText").value = "Le virement instantané d'un montant de 300 MAD en faveur de SAVINGS SARA a bien été traité.";
+  run("readSmsText()");
+  assert.equal(document.querySelector('[data-sms-category="0"]').value, "account:sav", "the Savings account is picked from the recipient's name");
+  document.querySelector("#smsAdd").click();
+  assert.equal(run("data.transactions.length"), 0);
+  assert.deepEqual(run("data.accountTransfers.map(t => [t.from, t.to, t.amount])"), [["main", "sav", 300]]);
+  assert.equal(run("allBalance()"), 5000, "moving money to savings doesn't change the total");
+});
+
+test("you can turn any money-out line into a move to your account, or back", () => {
+  setData({ accounts: [{ id: "main", name: "Main account", kind: "bank", opening: 5000 }, { id: "bmce", name: "BMCE", kind: "bank", opening: 0 }], transactions: [] });
+  run("openSms()");
+  document.querySelector("#smsText").value = "Le virement instantané d'un montant de 300 MAD en faveur de KARIM a bien été traité.\nVotre code est 123456";
+  run("readSmsText()");
+  const select = () => document.querySelector('[data-sms-category="0"]');
+  assert.equal(select().value, "Other", "a person's name is spending until you say otherwise");
+  select().value = "account:bmce"; select().dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  assert.equal(select().value, "account:bmce");
+  assert.match(document.querySelector("#smsReview").textContent, /Not understood \(1\)/, "the not-understood list stays after a change");
+  select().value = "Bills"; select().dispatchEvent(new app.window.Event("change", { bubbles: true }));
+  document.querySelector("#smsAdd").click();
+  assert.equal(run("data.transactions[0].category"), "Bills");
+  assert.equal(run("data.accountTransfers.length"), 0);
+});

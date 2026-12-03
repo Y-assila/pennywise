@@ -140,7 +140,9 @@ function showAuth(mode, message = "") {
   $("#resetPasswordBtn").hidden = setup || !message;
   const typedName = $("#authName").value;
   $("#authForm").reset();
-  if (message) { $("#authName").value = typedName; $("#authPassword").focus(); } else $("#authName").focus();
+  // On a phone, focusing a field pops the keyboard up before you've tapped anything, so only computers get it.
+  const autoFocus = window.matchMedia?.("(pointer: fine)").matches;
+  if (message) { $("#authName").value = typedName; if (autoFocus) $("#authPassword").focus(); } else if (autoFocus) $("#authName").focus();
 }
 
 async function unlockApp() {
