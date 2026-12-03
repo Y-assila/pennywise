@@ -354,3 +354,37 @@ img.brand-mark { display: block; flex: none; width: 30px; height: 30px; padding:
 @media (hover: none) and (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
 }
+
+/* ---------- Savings pots on phones: two compact cards per row ---------- */
+/* Same card, same buttons, just tighter, so four pots fit on one screen like on a computer. */
+@media (max-width: 650px) {
+  .pots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pot-card { padding: 12px; border-radius: 14px; }
+  .pot-card:hover { transform: none; }
+  .pot-card .pot-head { gap: 4px; }
+  .pot-card .pot-head .pot-icon { display: none; }
+  .pot-card .pot-rank { min-width: 0; font-size: 12px; }
+  .pot-order { gap: 3px; margin-inline-start: 2px; margin-inline-end: auto; }
+  .pot-order .icon-btn { width: 22px; height: 22px; border-radius: 7px; font-size: 11px; }
+  .pot-card .mini-ring { width: 36px; height: 36px; }
+  .pot-card .mini-ring::before { inset: 4px; }
+  .pot-card .mini-ring b { font-size: 9.5px; }
+  .pot-card h3 { margin: 10px 0 2px; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+  .pot-card h3 .pot-lock { display: inline-block; margin: 2px 0 0; font-size: 9.5px; padding: 1px 6px; }
+  .pot-card .pot-amount { font-size: 15px; line-height: 1.25; }
+  .pot-card .pot-amount span { display: block; font-size: 10.5px; font-weight: 500; }
+  .pot-card .progress { margin: 8px 0 0; height: 6px; }
+  .pot-card .pot-due { margin-top: 8px; font-size: 11px; line-height: 1.3; align-items: flex-start; }
+  .pot-card .pot-due .icon { width: 12px; height: 12px; margin-top: 1px; }
+  .pot-card .pot-note { font-size: 10.5px; }
+  .pot-card .fill-pot, .pot-card .fill-pot.quiet { width: 100%; margin-top: 8px; padding: 6px 8px; font-size: 11.5px; line-height: 1.25; text-align: center; }
+  .pot-card .fill-pot.quiet { padding: 2px 0; text-align: start; }
+  .pot-card .pot-footer { padding-top: 8px; font-size: 10.5px; }
+  .pot-card .pot-footer > span { display: none; }
+  .pot-card .pot-actions { flex-wrap: wrap; gap: 2px 10px; margin-top: 6px; }
+  .pot-card .pot-actions .text-btn { padding: 4px 0; font-size: 12.5px; min-height: 0; }
+  .pot-card .pot-actions .transfer-btn { flex-basis: 100%; text-align: start; }
+  .pot-card .pot-actions .delete-pot { margin-inline-start: auto; }
+}
+@media (max-width: 330px) { .pots-grid { grid-template-columns: 1fr; } } /* very narrow screens keep one per row */
+#addPotBtn { white-space: nowrap; flex: none; }
