@@ -347,3 +347,10 @@ img.brand-mark { display: block; flex: none; width: 30px; height: 30px; padding:
 .sms-row > input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; margin: 0; }
 #smsModal .form-row { align-items: end; }
 #smsPaste { align-self: end; height: 44px; min-height: 0; }
+
+/* ---------- No zoom-in on phones ---------- */
+/* iPhone Safari zooms the page when a field with text under 16px gets focus. On touchscreens every field
+   uses 16px, so nothing zooms and pinch-to-zoom keeps working for anyone who needs it. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
