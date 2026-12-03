@@ -240,7 +240,7 @@ body {
 .auth-card label {
   font-size: 11px;
   font-weight: 700;
-  color: #9eb0a9;
+  color: var(--muted);
 }
 .auth-card input {
   width: 100%;
@@ -272,7 +272,7 @@ body:not(.app-unlocked) .app-shell {
 }
 .modal label {
   font-size: 11px;
-  color: #6d7c74;
+  color: var(--muted);
   font-weight: 700;
   display: block;
   margin-top: 14px;
@@ -522,7 +522,7 @@ button {
   font-size: 10px;
   letter-spacing: 1.3px;
   font-weight: 800;
-  color: #89958e;
+  color: var(--muted);
   margin: 0 0 10px;
 }
 .sidebar .eyebrow {
@@ -696,7 +696,7 @@ button {
   font-size: 11px;
 }
 .stat-meta span {
-  color: #9ca7a1;
+  color: var(--muted);
   margin-left: 2px;
 }
 .positive {
@@ -709,7 +709,7 @@ button {
   color: var(--coral);
 }
 .neutral {
-  color: #87948e;
+  color: var(--muted);
 }
 .mini-bar {
   height: 4px;
@@ -959,7 +959,7 @@ button {
   margin-bottom: 7px;
 }
 .goal-row-head span {
-  color: #7d8982;
+  color: var(--muted);
   font-size: 11px;
 }
 .progress {
@@ -1143,7 +1143,7 @@ button {
 }
 .pot-amount span {
   font-size: 10px;
-  color: #97a19c;
+  color: var(--muted);
   font-weight: 500;
 }
 .pot-card .progress {
@@ -1152,7 +1152,7 @@ button {
 .pot-footer {
   display: flex;
   justify-content: space-between;
-  color: #89958e;
+  color: var(--muted);
   font-size: 10px;
 }
 .advice-card {
@@ -1174,7 +1174,7 @@ button {
   height: 31px;
   width: 31px;
   background: #f7c958;
-  color: #fff;
+  color: #17211f;
   border-radius: 9px;
 }
 .advice-card h3,
@@ -1208,7 +1208,7 @@ button {
 }
 .goal-card .goal-date {
   font-size: 11px;
-  color: #8d9892;
+  color: var(--muted);
   margin-bottom: 19px;
 }
 .goal-amounts {
@@ -1223,7 +1223,7 @@ button {
 .goal-amounts span,
 .goal-foot {
   font-size: 11px;
-  color: #8a958f;
+  color: var(--muted);
 }
 .goal-card .progress {
   height: 9px;
@@ -1338,7 +1338,7 @@ button {
   border-radius: 6px;
   padding: 9px;
   background: 0 0;
-  color: #859189;
+  color: var(--muted);
   font-size: 12px;
 }
 .type-toggle button.active {
@@ -1587,7 +1587,7 @@ button {
   border-color: var(--line);
 }
 .nav-item {
-  color: #8da09a;
+  color: var(--muted);
 }
 .donut > div,
 .goal-card,
@@ -1616,7 +1616,7 @@ button {
   color: var(--muted);
 }
 .stat-label {
-  color: #8da09a;
+  color: var(--muted);
 }
 .balance-card {
   background: #182327;
@@ -1645,7 +1645,7 @@ button {
   background: #182326;
 }
 .segmented button {
-  color: #94a69f;
+  color: var(--muted);
 }
 .segmented button.active {
   background: #263a3c;
@@ -1715,7 +1715,7 @@ button {
   background: #000b;
 }
 .close-btn {
-  color: #8da09a;
+  color: var(--muted);
 }
 .toast {
   background: #182327;
@@ -2681,7 +2681,7 @@ button {
   padding: 1px 7px;
   border-radius: 99px;
   background: var(--teal-light);
-  color: var(--teal);
+  color: var(--teal-deep, var(--teal));
   font-size: 10px;
   font-weight: 700;
 }
@@ -3013,11 +3013,12 @@ html[data-theme="light"] {
   --bg: #f4f6f2;
   --surface: #fff;
   --ink: #17211f;
-  --muted: #66746e;
+  --muted: #5f6d67;
   --line: #e1e6e0;
   --teal: #167d72;
+  --teal-deep: #0f5f56;
   --teal-light: #dff2ed;
-  --coral: #e0604a;
+  --coral: #c4472f;
   --coral-light: #ffebe5;
   --yellow: #d9a02f;
   --purple: #7a67c2;

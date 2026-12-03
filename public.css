@@ -201,3 +201,23 @@ html[dir="rtl"] .text-link .icon, html[dir="rtl"] .button .icon, html[dir="rtl"]
 /* ---------- Brand ---------- */
 img.brand-mark { display: block; flex: none; width: 34px; height: 34px; padding: 0; background: none; border-radius: 23%; box-shadow: 0 6px 16px rgba(22, 125, 114, .28); }
 .brand > span { text-transform: lowercase; letter-spacing: -0.035em; }
+
+/* ---------- Small phones ---------- */
+/* The header keeps logo, language and the main button on one line: below 440px the logo shows without its name
+   (the hero right below names the app), and the button never wraps. */
+@media (max-width: 440px) {
+  .site-header { gap: 8px; }
+  .site-header .brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .button-small { white-space: nowrap; padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+  .header-actions { gap: 6px; }
+  .header-actions .lang-trigger { min-height: 44px; }
+}
+@media (max-width: 340px) { .header-actions .lang-code { display: none; } }
+@media (pointer: coarse), (max-width: 620px) {
+  .site-footer a, .text-link, .feature-arrow { min-height: 44px; min-width: 44px; justify-content: center; display: inline-flex; align-items: center; }
+}
+@media (max-width: 620px) { .shot-frame img, .shot-card img { height: auto; } .shot-frame .shot-bar { display: none; } }
+@media (pointer: coarse), (max-width: 620px) {
+  .site-header .brand { min-height: 44px; min-width: 44px; }
+  .feature-card a, .feature a { min-height: 44px; display: inline-flex; align-items: center; }
+}

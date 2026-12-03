@@ -88,6 +88,7 @@ Track spending, plan bills, grow savings and print clear reports, with no bank c
 - **Paste bank SMS**: copy the payment texts your bank sends (one or many at once) and paste them into Pennywise (Transactions → Paste SMS). It reads the amount, shop, date and whether money went out or came in, guesses the category, skips duplicates and ignores balances, card numbers and one-time codes. A cash withdrawal becomes a move to your Cash account. You check everything before it's added, and nothing leaves the device. On Android, an installed Pennywise also appears in the share menu, so you can share a text straight from Messages.
 - **Bank CSV import**: match the columns, preview, then import. It handles `;` or `,` separators, `DD/MM/YYYY` dates, `1 234,56` amounts and separate debit/credit columns, skips duplicates and guesses categories.
 - **Undo** for every change, by button (8 seconds) or `Ctrl/Cmd + Z`
+- **Built for phones**: tap a transaction to edit or delete it, filters fold away behind one button, report tables stack to fit the screen, and every button is at least 44 px to tap
 
 **Planning**
 - **Recurring** salary, rent and subscriptions, added automatically on their due date. Pause, resume, end or delete them in the recurring manager.

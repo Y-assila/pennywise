@@ -388,3 +388,141 @@ img.brand-mark { display: block; flex: none; width: 30px; height: 30px; padding:
 }
 @media (max-width: 330px) { .pots-grid { grid-template-columns: 1fr; } } /* very narrow screens keep one per row */
 #addPotBtn { white-space: nowrap; flex: none; }
+
+/* ==========================================================================
+   Phone polish (from the phone UI review)
+   ========================================================================== */
+.filters-toggle { display: none; }
+
+/* Tap targets: 44px on touchscreens (Apple's minimum), without changing how things look on a computer. */
+@media (pointer: coarse), (max-width: 650px) {
+  .text-btn, .type-toggle button, .segmented button, .lang-switch button, .panel-heading .text-btn, .rec-actions .text-btn,
+  .card-actions .text-btn, .pot-actions .text-btn, .budget-card .text-btn, .cat-row .text-btn, .acct-row .text-btn, .log-row .text-btn,
+  #welcomeSkip, #smsFromForm, #manageCategoriesLink, .sms-unread summary { min-height: 44px; display: inline-flex; align-items: center; }
+  .type-toggle button, .segmented button { justify-content: center; }
+  .month-nav button { width: 44px; height: 44px; }
+  .cat-icon-btn, #newCatIcon { width: 44px; height: 44px; }
+  input[type="color"] { width: 44px; height: 44px; }
+  .auth-card .menu-wrap.auth-lang .icon-button { height: 44px; }
+  /* small square buttons keep their size but get a 44px touch area */
+  .pot-order .icon-btn { position: relative; }
+  .pot-order .icon-btn::after { content: ""; position: absolute; inset: -9px -6px; }
+}
+
+@media (max-width: 650px) {
+  /* Top bar: 44px buttons. Theme lives in Settings on phones, language shows its globe only. */
+  .topbar-actions { gap: 2px; }
+  .topbar-actions .icon-button, .topbar-actions .avatar { width: 44px; height: 44px; }
+  .topbar-actions #themeToggle { display: none; }
+  .topbar-actions .lang-trigger .lang-code { display: none; }
+  .topbar-actions .lang-trigger { width: 44px; padding: 0; }
+  #accountsTrigger { min-height: 44px; }
+
+  /* Transactions: amount always visible; tap a row to edit it (Delete is in the edit dialog). */
+  .table-row { position: relative; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "info amount" "date badges"; row-gap: 2px; column-gap: 12px; padding: 12px 4px; align-items: center; }
+  .table-row > :nth-child(1) { grid-area: info; min-width: 0; }
+  .table-row > :nth-child(2) { grid-area: date; font-size: 12px; color: var(--muted); }
+  .table-row > :nth-child(3) { grid-area: badges; display: inline-flex !important; justify-content: flex-end; flex-wrap: wrap; }
+  .table-row > :nth-child(4) { grid-area: amount; display: block !important; text-align: end; }
+  .table-row .badge-group .badge { font-size: 10px; }
+  .table-row .row-actions, .transaction-item .row-actions { grid-area: auto; position: static; }
+  .table-row .row-actions .delete-transaction, .transaction-item .row-actions .delete-transaction { display: none; }
+  .table-row .edit-transaction, .transaction-item .edit-transaction { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; border-radius: 12px; }
+  .transaction-item { position: relative; }
+  .table-row:has(.edit-transaction:focus-visible), .transaction-item:has(.edit-transaction:focus-visible) { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .table-row:active, .transaction-item:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+  /* Transactions page: actions in an even 2×2 grid, extra filters folded behind a Filters button. */
+  #transactionsView .heading-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  #transactionsView .heading-actions .primary-btn { grid-column: 1 / -1; }
+  #transactionsView .heading-actions .secondary-btn { min-height: 44px; justify-content: center; }
+  .filters-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+  .filter-row:not(.filter-extra) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .filter-row:not(.filter-extra) .segmented, .filter-row:not(.filter-extra) .search-field { grid-column: 1 / -1; }
+  .filter-row:not(.filter-extra) .search-field .search-input { width: 100%; }
+  .filter-extra { display: none !important; }
+  .filter-extra.open { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .filter-extra .date-filter { display: grid; gap: 4px; margin: 0; }
+  .filter-extra .date-filter input, .filter-extra select { width: 100%; min-width: 0; }
+  .filter-extra #clearFilters { grid-column: 1 / -1; justify-content: center; }
+
+  /* Rings and the spending donut: numbers stay inside their circles. */
+  .donut > div strong { font-size: 13px; white-space: nowrap; }
+  .donut > div small { font-size: 9px; }
+  .progress-ring { width: 46px; height: 46px; }
+  .progress-ring span { font-size: 10px; }
+
+  /* Savings banner: total on one line, emergency fund below it. */
+  .savings-hero { display: grid; gap: 16px; }
+  .savings-hero h2 { font-size: clamp(26px, 8vw, 34px); white-space: nowrap; }
+  .savings-hero .hero-progress { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
+
+  /* Report tables stack into label / value rows instead of running off the screen. */
+  #reportBody .rp-table, #reportBody .rp-table tbody, #reportBody .rp-table tfoot, #reportBody .rp-table tr, #reportBody .rp-table td { display: block; width: auto; }
+  #reportBody .rp-table thead { display: none; }
+  #reportBody .rp-table tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  #reportBody .rp-table tfoot tr { border-bottom: 0; font-weight: 700; }
+  #reportBody .rp-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 3px 0; border: 0; min-width: 0 !important; text-align: end; }
+  #reportBody .rp-table td::before { content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 500; text-align: start; flex: none; }
+  #reportBody .rp-table td:first-child { font-weight: 700; justify-content: flex-start; text-align: start; }
+  #reportBody .rp-table td:first-child::before { content: none; }
+  #reportBody .rp-table td:empty { display: none; }
+  #reportBody .rp-table td .rp-bar { flex: 1; max-width: 55%; }
+  #reportBody .rp-table-wrap { overflow: visible; }
+
+  /* Dialogs: account and category rows fit the width. */
+  .acct-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+  .acct-row .acct-name { grid-column: 2 / -1; }
+  .acct-row select { grid-column: 1 / 3; min-width: 0; }
+  .acct-row .acct-opening { width: 100%; min-width: 0; }
+  .acct-row .acct-balance { grid-column: 1 / 3; }
+  .acct-row [data-acct-delete] { justify-self: end; }
+  .cat-add { display: grid !important; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px; align-items: center; }
+  .cat-add .primary-btn { grid-column: 1 / -1; }
+  .rec-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .rec-row .rec-state { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rec-row .rec-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 14px; }
+}
+
+@media (max-width: 360px) {
+  .bottom-nav .nav-item { font-size: 9.5px; letter-spacing: -0.01em; }
+  .topbar .mobile-brand span, .mobile-brand { font-size: 15px; }
+}
+
+/* Phone polish, second pass */
+.pot-rank { color: color-mix(in srgb, var(--c, var(--teal)) 62%, var(--ink)); } /* readable for every pot colour, yellow included */
+html[data-theme="dark"] .pot-rank { color: var(--c, var(--teal)); }
+html[data-theme="dark"] .bell-badge { color: #10171a; } /* dark text on the bright dark-mode coral */
+@media (pointer: coarse), (max-width: 650px) {
+  #addPotBtn, .pot-card .fill-pot.quiet { min-height: 44px; display: inline-flex; align-items: center; }
+  .sms-row .sms-notes, .sms-row select { height: 44px; min-height: 44px; }
+  .auth-card .menu-wrap.auth-lang .icon-button { min-width: 44px; justify-content: center; }
+}
+@media (max-width: 650px) {
+  .pot-order .icon-btn { width: 30px; height: 30px; }
+  .pot-order .icon-btn::after { inset: -7px -1px; }
+  .pot-card .pot-actions .text-btn { min-height: 40px; }
+}
+@media (max-width: 340px) { .bottom-nav .nav-item { font-size: 9px; letter-spacing: -0.02em; } }
+@media (max-width: 650px) {
+  /* Filters and sort share one row, under the All / Income / Expenses switch */
+  .filter-row:not(.filter-extra) .segmented { order: 1; }
+  .filter-row:not(.filter-extra) .filters-toggle, .filter-row:not(.filter-extra) #transactionSort { order: 2; width: 100%; min-height: 44px; }
+  .filter-row:not(.filter-extra) .search-field { order: 3; }
+}
+@media (pointer: coarse), (max-width: 650px) {
+  .text-btn, .lang-switch button, .rec-actions .text-btn, .cat-row .text-btn, .acct-row .text-btn, .card-actions .text-btn { min-width: 44px; justify-content: center; }
+  .cat-row input[type="color"], .cat-add input[type="color"] { width: 44px; min-width: 44px; height: 44px; }
+  .pot-card .pot-actions .text-btn { min-height: 44px; }
+}
+@media (max-width: 340px) {
+  .bottom-nav { padding-inline: 2px; gap: 0; }
+  .bottom-nav .nav-item { padding-inline: 0; }
+}
+@media (max-width: 650px) {
+  /* Category rows: colour, icon and name on the first line; usage count and Delete on the second. */
+  .cat-row { display: grid; grid-template-columns: 44px 44px minmax(0, 1fr); gap: 6px 8px; align-items: center; }
+  .cat-row .cat-name { min-width: 0; width: 100%; }
+  .cat-row .cat-count { grid-column: 1 / 3; text-align: center; }
+  .cat-row .text-btn, .cat-row .cat-lock { grid-column: 3; justify-self: end; }
+}

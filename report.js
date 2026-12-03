@@ -118,7 +118,8 @@ function buildReport(period) {
 
 function trendSVG(trend) {
   const { buckets } = trend; if (!buckets.length) return "";
-  const W = 720, H = 250, L = 46, R = 10, T = 14, B = 30, pw = W - L - R, ph = H - T - B;
+  // Drawn phone-sized on phones so its labels stay readable.
+  const W = typeof innerWidth === "number" && innerWidth < 650 ? 400 : 720, H = 250, L = 46, R = 10, T = 14, B = 30, pw = W - L - R, ph = H - T - B;
   const maxV = Math.max(1, ...buckets.flatMap(b => [b.income, b.expense])), minV = Math.min(0, ...buckets.map(b => b.income - b.expense));
   const y = v => T + (maxV - v) / (maxV - minV) * ph, gw = pw / buckets.length, bw = Math.min(28, gw * 0.32);
   let out = `<svg class="rp-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Income, spending and net result over time" preserveAspectRatio="xMidYMid meet">`;
@@ -202,6 +203,8 @@ const reportStyle = document.createElement("style"); reportStyle.textContent = R
 function renderReports() {
   const period = $("#reportPeriod")?.value || "month"; const rep = buildReport(period);
   $("#reportBody").innerHTML = `<div class="report-head"><div><strong>${h(tr(REPORT_PERIOD_LABELS[period]))} · ${h(rep.r.label)}</strong></div><div>${h(tr("Compared with {p}", { p: rep.r.prevLabel }))}</div></div>` + reportHTML(rep);
+  // Each cell carries its column name, so a table can stack into label/value rows on phones.
+  $$("#reportBody .rp-table").forEach(table => { const heads = [...table.querySelectorAll("thead th")].map(th => tr(th.textContent.trim())); table.querySelectorAll("tbody tr, tfoot tr").forEach(row => [...row.children].forEach((cell, i) => { cell.dataset.label = heads[i] || ""; })); });
 }
 
 function printableReportHTML(autoPrint) {
