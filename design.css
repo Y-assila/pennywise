@@ -690,3 +690,89 @@ html[data-theme="dark"] .pocket-tag { color: var(--c); }
 .modal .swatch, .modal .icon-choice { display: inline-grid; place-items: center; }
 .modal .swatch span { display: block; }
 .modal .picker { gap: 6px; }
+
+/* ==========================================================================
+   Goals: journeys from the day you started to a flag on the deadline
+   ========================================================================== */
+.goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.goals-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.goals-summary:empty { display: none; }
+.goals-summary strong { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-inline-end: 8px; font-variant-numeric: tabular-nums; }
+.goals-summary span { color: var(--muted); font-size: 13px; }
+.goals-summary p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--ink); }
+.goals-summary p .icon { width: 15px; height: 15px; color: var(--muted); }
+
+.journey-card { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 4px; padding: 16px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 11%, transparent), transparent 55%), var(--surface); box-shadow: 0 1px 2px rgba(23, 33, 31, 0.05), 0 10px 28px rgba(23, 33, 31, 0.06); transition: transform 0.25s var(--ease), border-color 0.25s; }
+html[data-theme="dark"] .journey-card { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22); }
+@media (hover: hover) { .journey-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); } }
+.journey-card:active { transform: scale(0.99); }
+.journey-card.done { border-color: color-mix(in srgb, var(--c) 55%, var(--line)); }
+.journey-open { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.journey-open:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.journey-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.journey-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.journey-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--c) 16%, transparent); color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+html[data-theme="dark"] .journey-icon { color: var(--c); }
+.journey-icon .icon { width: 19px; height: 19px; }
+.goal-chip { flex: none; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 750; background: var(--track); color: color-mix(in srgb, var(--muted) 75%, var(--ink)); }
+.goal-chip.good, .goal-chip.done { background: color-mix(in srgb, var(--teal) 15%, transparent); color: var(--teal-deep, var(--teal)); }
+.goal-chip.behind, .goal-chip.late { background: color-mix(in srgb, var(--coral) 14%, transparent); color: var(--coral); }
+html[data-theme="dark"] .goal-chip.good, html[data-theme="dark"] .goal-chip.done { color: var(--teal); }
+
+.journey { display: block; width: 100%; height: auto; overflow: visible; margin: 6px 0 2px; }
+.journey-track { fill: none; stroke: var(--track); stroke-width: 6; stroke-linecap: round; }
+.journey-progress { fill: none; stroke: var(--c); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.journey-dot { fill: var(--surface); stroke: color-mix(in srgb, var(--c) 45%, var(--track)); stroke-width: 2; }
+.journey-dot.reached { fill: var(--surface); stroke: var(--surface); }
+.journey-start { fill: var(--c); }
+.journey-ghost circle { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 2; stroke-dasharray: 2.5 2.5; }
+.journey-flag path:first-child { stroke: color-mix(in srgb, var(--c) 70%, var(--ink)); stroke-width: 2.4; stroke-linecap: round; }
+.journey-flag-cloth { fill: var(--c); }
+.journey-card.done .journey-flag-cloth { animation: flagWave 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes flagWave { 50% { transform: skewY(-8deg) scaleX(0.92); } }
+.journey-coin-wrap { transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.journey-coin circle { fill: #f3b13f; stroke: var(--surface); stroke-width: 2; }
+.journey-coin .journey-coin-ring { fill: none; stroke: #d8932a; stroke-width: 2; }
+.journey-coin { transform-box: fill-box; transform-origin: center; }
+.journey-coin.drop { animation: coinHop 0.8s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes coinHop { 40% { transform: translateY(-14px) scale(1.1); } 100% { transform: translateY(0); } }
+
+.journey-amount { margin: 0; line-height: 1.25; }
+.journey-amount strong { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin-inline-end: 6px; font-variant-numeric: tabular-nums; }
+.journey-amount span { font-size: 12px; color: var(--muted); }
+.journey-plan { margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink); }
+.journey-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.journey-foot > span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.journey-foot > span .icon { width: 14px; height: 14px; }
+.journey-add { position: relative; z-index: 2; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--c) 15%, transparent); color: color-mix(in srgb, var(--c) 62%, var(--ink)); font: inherit; font-size: 13.5px; font-weight: 750; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+html[data-theme="dark"] .journey-add { color: var(--c); }
+.journey-add:hover { background: color-mix(in srgb, var(--c) 24%, transparent); }
+.journey-add:active { transform: scale(0.97); }
+.journey-add:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+
+.goal-sheet .sheet-head { display: flex; align-items: center; gap: 8px; padding-inline-end: 36px; }
+.goal-sheet .sheet-head h2 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
+.goal-sheet .journey { margin: 12px 0 0; }
+.journey-sheet-amount { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.journey-sheet-amount .muted { margin: 0; }
+.goal-sheet .milestones { margin-top: 8px; }
+.goal-sheet .journey-plan { margin-top: 10px; }
+.journey-where { margin: 6px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) 8%, transparent); font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+.goal-sheet .sheet-hero { display: none; }
+.goal-sheet { --c: var(--purple); }
+.goal-sheet .burst { inset-inline-start: 50%; top: 40px; }
+
+@media (max-width: 650px) {
+  .goals-grid { grid-template-columns: 1fr; gap: 12px; }
+  .journey-add { min-height: 44px; }
+  .goals-summary strong { font-size: 18px; }
+}
+@media (pointer: coarse), (max-width: 650px) { .journey-add { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  .journey-progress, .journey-coin-wrap { transition: none; }
+  .journey-card.done .journey-flag-cloth, .journey-coin.drop { animation: none !important; }
+}
+#goalSheetBody { position: relative; }
+.toast { width: max-content; } /* centred messages size to their text instead of the right half of the screen */
+.goal-sheet .sheet-actions .text-btn.delete-goal { margin-inline-start: auto; color: var(--coral); }
+html[dir="rtl"] .journey { transform: scaleX(-1); } /* Arabic reads right to left: the journey starts on the right */
