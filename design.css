@@ -649,3 +649,44 @@ html[data-theme="dark"] .milestones li.reached { color: var(--c); }
 .pocket-lock { color: color-mix(in srgb, var(--muted) 75%, var(--ink)); }
 .milestones li:not(.reached) { color: color-mix(in srgb, var(--muted) 75%, var(--ink)); }
 .pocket-card.full { margin-top: 0; width: auto; } /* the generic .full button class must not move a full pocket */
+
+/* ---------- Pocket colours, icons and tags ---------- */
+:root { --pot-green: #5fc27a; --pot-blue: #5aa5e6; --pot-indigo: #8f92f2; --pot-pink: #ee80b2; --pot-orange: #f39a52; --pot-slate: #9aabbd; }
+html[data-theme="light"] { --pot-green: #3a9150; --pot-blue: #2f78b7; --pot-indigo: #5458c0; --pot-pink: #c24a80; --pot-orange: #c96a22; --pot-slate: #5b6b7c; }
+
+.pocket-icon circle { fill: var(--surface); stroke: color-mix(in srgb, var(--c) 35%, transparent); stroke-width: 1.5; }
+.pocket-icon svg { fill: none; stroke: color-mix(in srgb, var(--c) 75%, var(--ink)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme="dark"] .pocket-icon svg { stroke: var(--c); }
+.pocket-tag { min-width: 0; max-width: 100%; padding: 2px 8px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--c) 16%, transparent); color: color-mix(in srgb, var(--c) 60%, var(--ink)); font-size: 10.5px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+html[data-theme="dark"] .pocket-tag { color: var(--c); }
+.pocket-flags { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+.pocket-flags .pocket-soon { margin-inline-start: 0; }
+.pocket-shield { display: inline-grid; place-items: center; color: var(--muted); }
+.pocket-shield .icon { width: 15px; height: 15px; }
+.sheet-tags { display: inline-flex; gap: 6px; align-items: center; }
+
+/* Pickers in the pot form */
+.picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.picker legend { width: 100%; margin-bottom: 6px; padding: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.swatch, .icon-choice { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 0; cursor: pointer; }
+.swatch input, .icon-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.swatch span { width: 30px; height: 30px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px transparent; transition: transform 0.15s, box-shadow 0.15s; }
+.swatch input:checked + span { transform: scale(1.08); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--c); }
+.swatch input:focus-visible + span, .icon-choice input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 4px; }
+.icon-choice span { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.icon-choice span .icon { width: 20px; height: 20px; }
+.icon-choice input:checked + span { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+
+/* One total: the banner carries the colour bar and legend */
+.hero-strip { grid-column: 1 / -1; width: 100%; }
+.hero-strip:empty { display: none; }
+.savings-hero .hero-strip .strip-bar { margin: 4px 0 8px; padding: 3px; height: 18px; border-radius: 99px; background: rgba(255, 255, 255, 0.92); }
+.savings-hero .hero-strip .strip-bar i.empty { background: rgba(23, 33, 31, 0.08); }
+.savings-hero .hero-strip .strip-legend { color: rgba(255, 255, 255, 0.92); font-size: 12px; }
+.savings-hero .hero-strip .strip-legend i { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+.savings-hero .hero-strip .strip-legend b { margin-inline-start: 4px; font-weight: 700; opacity: 0.8; }
+.savings-hero { flex-wrap: wrap; }
+.hero-strip { flex-basis: 100%; }
+.modal .swatch, .modal .icon-choice { display: inline-grid; place-items: center; }
+.modal .swatch span { display: block; }
+.modal .picker { gap: 6px; }

@@ -152,9 +152,29 @@ test("pace: with recent savings the card says when it will be full", () => {
   assert.match(document.querySelector('.pocket-card[data-pot="car"] .pocket-status').textContent, /Full in about 12 months at your pace/);
 });
 
-test("the strip shows the total in pockets and each pot's share", () => {
+test("one total: the banner shows the saved total, the overall share and each pot's part of it", () => {
   setPots([pot("trip", 300, 1000), pot("gifts", 100, 500)]);
-  assert.match(document.querySelector("#potsStrip").textContent, /400\.00 MAD/);
-  assert.match(document.querySelector("#potsStrip").textContent, /in 2 pockets/);
+  assert.equal(document.querySelector("#savedTotal").textContent, "400.00 MAD");
+  assert.equal(document.querySelector("#savingsRing span").textContent, "27%");
+  assert.match(document.querySelector("#emergencyProgress").textContent, /of 1,500\.00 MAD/);
+  assert.ok(document.querySelector(".savings-hero #potsStrip"), "the colour bar lives in the banner");
   assert.equal(document.querySelectorAll("#potsStrip .strip-bar i").length, 2);
+  assert.match(document.querySelector("#potsStrip .strip-legend").textContent, /trip ?75%.*gifts ?25%/);
+});
+
+test("each pot can have one of ten colours, an icon and a tag, shown on its pocket", () => {
+  setPots([pot("trip", 300, 1000)]);
+  openSheet("trip"); click('.edit-pot[data-id="trip"]');
+  assert.equal(document.querySelectorAll('#potColorPicker input[name="potColor"]').length, 10);
+  assert.ok(document.querySelectorAll('#potIconPicker input[name="potIcon"]').length >= 10);
+  assert.ok(document.querySelectorAll("#potTagList option").length >= 5, "tag suggestions are offered");
+  document.querySelector('#potColorPicker input[value="pink"]').checked = true;
+  document.querySelector('#potIconPicker input[value="plane"]').checked = true;
+  document.querySelector("#potTag").value = "Important";
+  submit("#potForm");
+  assert.deepEqual(run("[data.pots[0].color, data.pots[0].icon, data.pots[0].tag]"), ["pink", "plane", "Important"]);
+  const card = document.querySelector('.pocket-card[data-pot="trip"]');
+  assert.match(card.getAttribute("style"), /--pot-pink/);
+  assert.equal(card.querySelector(".pocket-tag").textContent, "Important");
+  assert.ok(card.querySelector(".pocket-icon svg path"), "the icon is drawn on the pocket");
 });
