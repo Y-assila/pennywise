@@ -1,4 +1,4 @@
-const CACHE = "pennywise-v24";
+const CACHE = "pennywise-v25";
 const ASSETS = ["app.html", "index.html", "app.js", "report.js", "features.js", "accounts.js", "upcoming.js", "pots.js", "sms.js", "i18n.js", "i18n-landing.js", "styles.css", "design.css", "public.css", "icons.js", "icon.svg", "favicon.ico", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "manifest.webmanifest", "fonts/inter-Regular.woff2", "fonts/inter-Medium.woff2", "fonts/inter-SemiBold.woff2", "fonts/inter-Bold.woff2", "fonts/inter-ExtraBold.woff2", "fonts/noto-arabic-Regular.woff2", "fonts/noto-arabic-Bold.woff2"];
 // "reload" skips the browser's HTTP cache, so a new version never installs yesterday's files.
 self.addEventListener("install", event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url, { cache: "reload" })))).then(() => self.skipWaiting())); });
