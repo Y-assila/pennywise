@@ -37,7 +37,10 @@ function recentTopUps(pot) {
 }
 
 /* ---------- Pockets: each pot is a stitched pocket that fills up (the logo's idea) ---------- */
-const potColor = pot => ({ coral: "var(--coral)", purple: "var(--purple)", yellow: "var(--yellow)" })[pot.color] || "var(--teal)";
+const potColor = pot => ({ teal: "var(--teal)", coral: "var(--coral)", purple: "var(--purple)", yellow: "var(--yellow)" })[pot.color] || `var(--pot-${pot.color || "teal"})`;
+const potColorNames = { teal: "Teal", green: "Green", blue: "Blue", indigo: "Indigo", purple: "Purple", pink: "Pink", coral: "Coral", orange: "Orange", yellow: "Yellow", slate: "Slate" };
+const potIcons = { savings: "Savings", shield: "Emergency", home: "Home", transport: "Car", plane: "Travel", gift: "Gift", health: "Health", heart: "Family", book: "Education", shopping: "Shopping", paw: "Pet", sparkles: "Dream" };
+const potTagSuggestions = ["Essential", "Important", "Nice to have", "Emergency", "Bills", "Travel", "Gift", "Big purchase", "Education"];
 const potPct = pot => Math.max(0, Math.min(100, Math.round(pot.saved / pot.target * 100)));
 const potMilestones = [25, 50, 75, 100];
 const motionOK = () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -76,6 +79,7 @@ function pocketSVG(pot, size = "card") {
       <path class="pocket-wave" d="M-60 6Q-45 0-30 6T0 6T30 6T60 6T90 6T120 6T150 6T180 6V140H-60Z"/></g></g>
     <path d="M30 44v46l30 17 30-17V44" class="pocket-stitch"/>${ticks}
     <path d="${pocket}" class="pocket-edge"/>
+    <g class="pocket-icon"><circle cx="60" cy="62" r="15"/><svg x="50" y="52" width="20" height="20" viewBox="0 0 24 24">${pennywiseIconPaths[pot.icon] || pennywiseIconPaths.savings}</svg></g>
   </svg>`;
 }
 
@@ -83,7 +87,7 @@ function potCardMarkup(pot, index) {
   const pct = potPct(pot), status = potStatus(pot), soon = potDueSoon(pot);
   return `<article class="pocket-card${pct >= 100 ? " full" : ""}${soon ? " due-soon" : ""}" style="--c:${potColor(pot)}" data-pot="${h(pot.id)}">
     <button type="button" class="pocket-open" data-open-pot="${h(pot.id)}" aria-label="${h(tr("Open {n}", { n: pot.name }))}, ${h(money(pot.saved))} ${h(tr("of {m}", { m: money(pot.target) }))}"></button>
-    <div class="pocket-top"><span class="pot-rank" title="${h(tr("Importance"))}">#${index + 1}</span>${pot.locked ? `<span class="pocket-lock" title="${h(tr("Protected"))}">${h(tr("Protected"))}</span>` : ""}${soon ? `<span class="pocket-soon" aria-hidden="true"></span>` : ""}</div>
+    <div class="pocket-top"><span class="pot-rank" title="${h(tr("Importance"))}">#${index + 1}</span>${pot.tag ? `<span class="pocket-tag">${h(tr(pot.tag))}</span>` : ""}<span class="pocket-flags">${pot.locked ? `<span class="pocket-shield" role="img" aria-label="${h(tr("Protected"))}" title="${h(tr("Protected"))}">${iconMarkup("shield")}</span>` : ""}${soon ? `<span class="pocket-soon" aria-hidden="true"></span>` : ""}</span></div>
     ${pocketSVG(pot)}
     <h3 class="pocket-name">${h(pot.name)}</h3>
     <p class="pocket-amount"><strong>${money(pot.saved)}</strong><span>${h(tr("of {m}", { m: money(pot.target) }))} · ${pct}%</span></p>
@@ -98,9 +102,8 @@ function renderPotsStrip() {
   const total = data.pots.reduce((sum, p) => sum + p.saved, 0);
   if (!data.pots.length) { box.innerHTML = ""; return; }
   const segments = data.pots.filter(p => p.saved > 0).map(p => `<i style="--c:${potColor(p)};flex-grow:${p.saved}" title="${h(p.name)} · ${h(money(p.saved))}"></i>`).join("");
-  box.innerHTML = `<div class="strip-head"><strong>${h(money(total))}</strong><span>${h(tr(data.pots.length === 1 ? "in {n} pocket" : "in {n} pockets", { n: data.pots.length }))}</span></div>
-    <div class="strip-bar" role="img" aria-label="${h(data.pots.map(p => `${p.name} ${money(p.saved)}`).join(", "))}">${segments || "<i class=\"empty\"></i>"}</div>
-    <div class="strip-legend">${data.pots.map(p => `<span><i style="--c:${potColor(p)}"></i>${h(p.name)}</span>`).join("")}</div>`;
+  box.innerHTML = `<div class="strip-bar" role="img" aria-label="${h(data.pots.map(p => `${p.name} ${money(p.saved)}`).join(", "))}">${segments || "<i class=\"empty\"></i>"}</div>
+    <div class="strip-legend">${data.pots.map(p => `<span><i style="--c:${potColor(p)}"></i>${h(p.name)} <b>${total ? Math.round(p.saved / total * 100) : 0}%</b></span>`).join("")}</div>`;
 }
 
 // Fill levels rise smoothly from where they were to where they are now.
@@ -129,7 +132,7 @@ function renderPotSheet() {
   if (!pot) { if ($("#potSheetModal").classList.contains("open")) closeModals(); return; }
   const index = data.pots.indexOf(pot), pct = potPct(pot), status = potStatus(pot), canFill = potShort(pot) > 0 && fillPlan(pot).length > 0, history = potHistory(pot);
   $("#potSheetTitle").textContent = pot.name; $("#potSheetRank").textContent = `#${index + 1}`;
-  $("#potSheetLock").className = pot.locked ? "pocket-lock" : ""; $("#potSheetLock").textContent = pot.locked ? tr("Protected") : "";
+  $("#potSheetLock").className = pot.locked || pot.tag ? "sheet-tags" : ""; $("#potSheetLock").innerHTML = `${pot.tag ? `<span class="pocket-tag">${h(tr(pot.tag))}</span>` : ""}${pot.locked ? `<span class="pocket-lock">${h(tr("Protected"))}</span>` : ""}`;
   $("#potSheetModal .modal").style.setProperty("--c", potColor(pot));
   box.innerHTML = `<div class="sheet-hero">${pocketSVG(pot, "sheet")}<div><p class="sheet-amount">${money(pot.saved)}</p><p class="muted">${h(tr("of {m}", { m: money(pot.target) }))}</p>
       <ol class="milestones" aria-label="${h(tr("Milestones"))}">${potMilestones.map(m => `<li class="${pct >= m ? "reached" : ""}">${m}%</li>`).join("")}</ol></div></div>
@@ -234,7 +237,12 @@ function openPotForm(pot) {
   $("#potForm").reset();
   $("#potModalTitle").textContent = tr(pot ? "Edit savings pot" : "New savings pot");
   $("#potSubmit").textContent = tr(pot ? "Save pot" : "Create pot");
-  if (pot) { $("#potName").value = pot.name; $("#potTarget").value = pot.target; $("#potColor").value = pot.color; $("#potDue").value = pot.due || ""; $("#potLocked").checked = pot.locked; }
+  const color = pot?.color || potColors[data.pots.length % potColors.length], icon = pot?.icon || "savings";
+  $("#potColorPicker").innerHTML = `<legend>${h(tr("Color"))}</legend>` + potColors.map(c => `<label class="swatch" style="--c:${potColor({ color: c })}" title="${h(tr(potColorNames[c]))}"><input type="radio" name="potColor" value="${c}" ${c === color ? "checked" : ""} aria-label="${h(tr(potColorNames[c]))}"><span></span></label>`).join("");
+  $("#potIconPicker").innerHTML = `<legend>${h(tr("Icon"))}</legend>` + Object.keys(potIcons).map(k => `<label class="icon-choice" title="${h(tr(potIcons[k]))}"><input type="radio" name="potIcon" value="${k}" ${k === icon ? "checked" : ""} aria-label="${h(tr(potIcons[k]))}"><span>${iconMarkup(k)}</span></label>`).join("");
+  $("#potTagList").innerHTML = potTagSuggestions.map(t => `<option value="${h(tr(t))}"></option>`).join("");
+  $("#potTag").value = pot?.tag ? tr(pot.tag) : "";
+  if (pot) { $("#potName").value = pot.name; $("#potTarget").value = pot.target; $("#potDue").value = pot.due || ""; $("#potLocked").checked = pot.locked; }
   openOnly("#potModal");
 }
 $("#addPotBtn").onclick = () => openPotForm(null);
@@ -243,7 +251,7 @@ $("#potForm").onsubmit = event => {
   const target = number($("#potTarget").value), name = $("#potName").value.trim().slice(0, 80), due = $("#potDue").value || null;
   if (!(target > 0) || !name) return toast("Enter a valid pot name and target.");
   pushUndo();
-  const fields = { name, target, color: $("#potColor").value, due, locked: $("#potLocked").checked };
+  const fields = { name, target, color: $('input[name="potColor"]:checked')?.value || "teal", icon: $('input[name="potIcon"]:checked')?.value || "savings", tag: (t => potTagSuggestions.find(k => tr(k) === t) || t)($("#potTag").value.trim().slice(0, 18)), due, locked: $("#potLocked").checked };
   const existing = data.pots.find(p => p.id === editingPotId);
   if (existing) Object.assign(existing, fields); else data.pots.push({ id: `pot-${Date.now()}`, saved: 0, ...fields });
   save(); render(); closeModals(); editingPotId = null;

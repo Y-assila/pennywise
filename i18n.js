@@ -180,6 +180,10 @@ const TRIPLES = [
   ["Paste with a long press in the box (or Ctrl+V).", "Collez avec un appui long dans la zone (ou Ctrl+V).", "الصق بالضغط المطوّل داخل الخانة (أو Ctrl+V)."],
   ["Edit transaction", "Modifier la transaction", "تعديل المعاملة"],
   /* pockets */
+  ["across all your pockets", "sur l’ensemble de vos cagnottes", "في كل حصالاتك"], ["Tag (optional)", "Étiquette (facultatif)", "وسم (اختياري)"], ["No pockets yet", "Pas encore de cagnotte", "لا توجد حصالات بعد"],
+  ["Green", "Vert", "أخضر"], ["Blue", "Bleu", "أزرق"], ["Indigo", "Indigo", "نيلي"], ["Pink", "Rose", "وردي"], ["Orange", "Orange", "برتقالي"], ["Slate", "Ardoise", "رمادي"],
+  ["Emergency", "Urgence", "طوارئ"], ["Car", "Voiture", "سيارة"], ["Travel", "Voyage", "سفر"], ["Family", "Famille", "عائلة"], ["Education", "Études", "تعليم"], ["Pet", "Animal", "حيوان أليف"], ["Dream", "Rêve", "حلم"], ["Health", "Santé", "صحة"], ["Home", "Maison", "المنزل"], ["Gift", "Cadeau", "هدية"], ["Shopping", "Achats", "التسوق"], ["Savings", "Épargne", "المدخرات"],
+  ["Essential", "Essentiel", "أساسي"], ["Important", "Important", "مهم"], ["Nice to have", "Bonus", "إضافي"], ["Bills", "Factures", "الفواتير"], ["Big purchase", "Gros achat", "شراء كبير"],
   ["Most important first. Tap a pocket to add money, see its history or change its order.", "Les plus importantes d’abord. Touchez une cagnotte pour ajouter de l’argent, voir son historique ou changer son ordre.", "الأهم أولاً. المس الحصالة لإضافة المال أو رؤية سجلها أو تغيير ترتيبها."],
   ["Savings pot", "Cagnotte", "حصالة"], ["Full. Well done!", "Pleine. Bravo !", "ممتلئة. أحسنت!"], ["{m} needed in {n} days", "{m} nécessaires dans {n} jours", "مطلوب {m} خلال {n} يوماً"],
   ["About {m} a day", "Environ {m} par jour", "حوالي {m} يومياً"], ["{m} a week to be ready on time", "{m} par semaine pour être prêt à temps", "{m} أسبوعياً لتكون جاهزاً في الموعد"],

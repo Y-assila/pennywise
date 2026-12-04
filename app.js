@@ -20,6 +20,7 @@ function syncCategories() {
 }
 const iconMarkup = name => typeof pennywiseIcon === "function" ? pennywiseIcon(name) : "";
 const accountKinds = ["bank", "cash", "card", "other"];
+const potColors = ["teal", "green", "blue", "indigo", "purple", "pink", "coral", "orange", "yellow", "slate"];
 const defaultAccounts = () => [{ id: "main", name: "Main account", kind: "bank", opening: 0 }];
 const seed = { transactions: [], transfers: [], accounts: defaultAccounts(), accountTransfers: [], goals: [], pots: [], budgets: [], categories: defaultCategories, monthlyLimit: 0, onboarded: false, rule: { amount: 20, type: "percent" }, settings: { name: "", currency: "MAD", language: "en", lastBackup: null, reminderDays: 3 } };
 const storageVersion = 3;
@@ -262,7 +263,7 @@ function cleanData(input) {
     accountTransfers: (Array.isArray(source.accountTransfers) ? source.accountTransfers : []).map((t, i) => ({ id: String(t?.id ?? `account-transfer-${i}`), from: t?.from, to: t?.to, amount: number(t?.amount), date: /^\d{4}-\d{2}-\d{2}$/.test(t?.date) ? t.date : dateKey(today), note: String(t?.note || "").slice(0, 120) })).filter(t => t.amount > 0 && t.from !== t.to && accountIds.has(t.from) && accountIds.has(t.to)),
     transfers: Array.isArray(source.transfers) ? source.transfers.map((t, i) => ({ id: t.id ?? `transfer-legacy-${i}`, amount: number(t.amount), date: t.date || dateKey(today), destination: String(t.destination || ""), automatic: Boolean(t.automatic), group: t.group ? String(t.group).slice(0, 80) : null })).filter(t => t.amount !== 0) : [],
     goals: Array.isArray(source.goals) ? source.goals.map((g, i) => ({ id: g.id ?? `goal-legacy-${i}`, name: String(g.name || "Goal").slice(0, 80), target: Math.max(1, number(g.target)), saved: Math.max(0, number(g.saved)), deadline: g.deadline || dateKey(today), created: g.created || dateKey(today) })) : [],
-    pots: Array.isArray(source.pots) ? source.pots.map((p, i) => ({ id: p.id ?? `pot-legacy-${i}`, name: String(p.name || "Savings pot").slice(0, 80), target: Math.max(1, number(p.target)), saved: Math.max(0, number(p.saved)), color: ["teal", "coral", "purple", "yellow"].includes(p.color) ? p.color : "teal", due: /^\d{4}-\d{2}-\d{2}$/.test(p.due) ? p.due : null, locked: Boolean(p.locked) })) : [],
+    pots: Array.isArray(source.pots) ? source.pots.map((p, i) => ({ id: p.id ?? `pot-legacy-${i}`, name: String(p.name || "Savings pot").slice(0, 80), target: Math.max(1, number(p.target)), saved: Math.max(0, number(p.saved)), color: potColors.includes(p.color) ? p.color : "teal", icon: typeof pennywiseIconPaths !== "undefined" && pennywiseIconPaths[p.icon] ? p.icon : "savings", tag: String(p.tag || "").trim().slice(0, 18), due: /^\d{4}-\d{2}-\d{2}$/.test(p.due) ? p.due : null, locked: Boolean(p.locked) })) : [],
     budgets: Array.isArray(source.budgets) ? source.budgets.map(b => ({ category: String(b.category || "Other"), amount: number(b.amount) })).filter(b => b.amount > 0).map(b => { ensureCategory("expense", b.category); return b; }) : [],
     categories, monthlyLimit: Math.max(0, number(source.monthlyLimit)), onboarded: Boolean(source.onboarded),
     rule: { amount: Math.max(1, number(source.rule?.amount) || 20), type: ["fixed", "off"].includes(source.rule?.type) ? source.rule.type : "percent" },
@@ -499,7 +500,7 @@ function renderGoals() {
 function renderPots() {
   const saved = data.pots.reduce((sum, pot) => sum + pot.saved, 0); const target = data.pots.reduce((sum, pot) => sum + pot.target, 0); const emergency = data.pots.find(pot => pot.name.toLowerCase().includes("emergency")); const recommendation = emergencyRecommendation();
   $("#savedTotal").textContent = money(saved); $("#savingsRing span").textContent = `${target ? Math.min(100, Math.round(saved / target * 100)) : 0}%`;
-  $("#emergencyProgress").textContent = emergency ? `${money(emergency.saved)} / ${money(emergency.target || recommendation)}` : tr("Recommended: {m}", { m: money(recommendation) });
+  $("#emergencyProgress").textContent = target ? tr("of {m}", { m: money(target) }) : tr("No pockets yet"); // one total: saved, out of all pocket targets
   $("#potsGrid").innerHTML = data.pots.map(potCardMarkup).join("") || emptyState("savings", "No savings pots yet.", "Create your first one to start setting money aside.", ["pot", "New pot"]);
   if (typeof afterPotsRender === "function") afterPotsRender();
   const spent = {}; data.transactions.filter(t => t.type === "expense" && thisMonth(t)).forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });

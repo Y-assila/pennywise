@@ -98,7 +98,7 @@ Track spending, plan bills, grow savings and print clear reports, with no bank c
 
 **Saving**
 - **Savings rule**: a percentage or fixed amount of every income goes to your emergency fund when the money arrives
-- **Pockets**: each savings pot is a stitched pocket that fills up with its colour, with marks at 25, 50 and 75%. One line under it says what matters: "1,100 MAD needed in 12 days", "77 MAD a week to be ready on time" or "Full in about 8 months at your pace". A strip on top shows all pockets as one bar.
+- **Pockets**: each savings pot is a stitched pocket that fills up with its colour, with marks at 25, 50 and 75%. One line under it says what matters: "1,100 MAD needed in 12 days", "77 MAD a week to be ready on time" or "Full in about 8 months at your pace". Each pocket can have one of ten colours, an icon (house, car, plane, gift…) and a tag such as Essential, Important or Travel, or your own. The total at the top shows how full all your pockets are together, with each pot's share in one colour bar.
 - **Tap a pocket** to add money with +50, +100 or +500 (a coin drops in, and crossing 50%, 75% or 100% gets a small celebration), take money out, see its recent history, fill it from less important pots, change its importance, edit or delete it. Motion is turned off when your phone asks for reduced motion.
 - **Importance and due dates**: you choose the order (#1 is the most important). A "needed by" date is a reminder: the pocket is highlighted when the date is near and it's still short. **Protected** pockets never give money to others, and money only moves when you confirm it.
 - **Goals** with progress, deadlines and weekly targets

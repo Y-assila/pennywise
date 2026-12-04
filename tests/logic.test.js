@@ -42,12 +42,12 @@ test("cleanData tolerates garbage input", () => {
 test("cleanData clamps goals, pots, budgets and the savings rule", () => {
   const d = JSON.parse(run(`JSON.stringify(cleanData({
     goals: [{ name: "Trip", target: -5, saved: -1, deadline: "2030-01-01" }],
-    pots: [{ name: "P", target: 0, saved: 10, color: "pink" }],
+    pots: [{ name: "P", target: 0, saved: 10, color: "magenta", icon: "not-an-icon", tag: "A very long tag that goes on" }],
     budgets: [{ category: "Food", amount: 100 }, { category: "Fun", amount: 0 }],
     rule: { amount: 0, type: "weird" }, monthlyLimit: -3
   }))`));
   assert.equal(d.goals[0].target, 1); assert.equal(d.goals[0].saved, 0);
-  assert.equal(d.pots[0].color, "teal"); assert.equal(d.pots[0].target, 1);
+  assert.equal(d.pots[0].color, "teal"); assert.equal(d.pots[0].target, 1); assert.equal(d.pots[0].icon, "savings"); assert.equal(d.pots[0].tag.length, 18);
   assert.deepEqual(d.budgets, [{ category: "Food", amount: 100 }]);
   assert.deepEqual(d.rule, { amount: 20, type: "percent" });
   assert.equal(d.monthlyLimit, 0);
