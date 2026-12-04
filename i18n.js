@@ -179,6 +179,14 @@ const TRIPLES = [
   ["{n} transaction added from SMS.", "{n} transaction ajoutée depuis un SMS.", () => "أُضيفت معاملة واحدة من رسالة."], ["{n} transactions added from SMS.", "{n} transactions ajoutées depuis des SMS.", "أُضيفت {n} معاملات من الرسائل."],
   ["Paste with a long press in the box (or Ctrl+V).", "Collez avec un appui long dans la zone (ou Ctrl+V).", "الصق بالضغط المطوّل داخل الخانة (أو Ctrl+V)."],
   ["Edit transaction", "Modifier la transaction", "تعديل المعاملة"],
+  /* goals as journeys */
+  ["Reached. Well done!", "Atteint. Bravo !", "تحقق. أحسنت!"], ["Deadline passed · {m} to go", "Échéance dépassée · il reste {m}", "انتهى الموعد · بقي {m}"], ["Due today · {m} to go", "Pour aujourd’hui · il reste {m}", "مستحق اليوم · بقي {m}"],
+  ["Next: {n} in {d} days", "Prochain : {n} dans {d} jours", "التالي: {n} خلال {d} يوماً"], ["Reached", "Atteint", "تحقق"],
+  ["{m} a week to arrive on time · {n} day left", "{m} par semaine pour arriver à temps · encore {n} jour", v => `${v.m} أسبوعياً للوصول في الموعد · بقي يوم واحد`], ["{m} a week to arrive on time · {n} days left", "{m} par semaine pour arriver à temps · encore {n} jours", "{m} أسبوعياً للوصول في الموعد · بقي {n} يوماً"],
+  ["To arrive on time you'd need {m} by today, and you have {s}. Keep going!", "Pour arriver à temps, il faudrait {m} aujourd’hui, et vous avez {s}. Continuez !", "للوصول في الموعد تحتاج {m} اليوم، ولديك {s}. واصل!"],
+  ["To arrive on time you'd need {m} by today; you have {s}.", "Pour arriver à temps, il faudrait {m} aujourd’hui ; vous avez {s}.", "للوصول في الموعد تحتاج {m} اليوم؛ لديك {s}."],
+  ["Edit goal", "Modifier l’objectif", "تعديل الهدف"], ["Save goal", "Enregistrer l’objectif", "حفظ الهدف"], ["Goal saved.", "Objectif enregistré.", "تم حفظ الهدف."], ["Goal reached! Well done.", "Objectif atteint ! Bravo.", "تحقق الهدف! أحسنت."],
+  ["{n} goal", "{n} objectif", () => "هدف واحد"], ["{n} goals", "{n} objectifs", "{n} أهداف"],
   /* pockets */
   ["across all your pockets", "sur l’ensemble de vos cagnottes", "في كل حصالاتك"], ["Tag (optional)", "Étiquette (facultatif)", "وسم (اختياري)"], ["No pockets yet", "Pas encore de cagnotte", "لا توجد حصالات بعد"],
   ["Green", "Vert", "أخضر"], ["Blue", "Bleu", "أزرق"], ["Indigo", "Indigo", "نيلي"], ["Pink", "Rose", "وردي"], ["Orange", "Orange", "برتقالي"], ["Slate", "Ardoise", "رمادي"],

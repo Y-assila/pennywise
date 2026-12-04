@@ -52,7 +52,7 @@ Track spending, plan bills, grow savings and print clear reports, with no bank c
 </tr>
 <tr>
 <td><b>Pockets that fill up</b>: each pot shows how full it is, and one line tells you what it needs. Tap one to add money, see its history or change its order.</td>
-<td><b>Goals</b>: targets with deadlines, the weekly amount needed, and an on-track or catch-up status.</td>
+<td><b>Goals as journeys</b>: a path to a flag on the deadline, with a coin for your savings and a marker for where you should be today.</td>
 </tr>
 <tr>
 <td colspan="2" align="center"><img src="docs/screenshots/fill.webp" width="70%" alt="Fill dialog: choose how much each less important pot gives before confirming"><br><b>You decide every move</b>: pick which pots give and how much, then confirm.</td>
@@ -101,7 +101,7 @@ Track spending, plan bills, grow savings and print clear reports, with no bank c
 - **Pockets**: each savings pot is a stitched pocket that fills up with its colour, with marks at 25, 50 and 75%. One line under it says what matters: "1,100 MAD needed in 12 days", "77 MAD a week to be ready on time" or "Full in about 8 months at your pace". Each pocket can have one of ten colours, an icon (house, car, plane, gift…) and a tag such as Essential, Important or Travel, or your own. The total at the top shows how full all your pockets are together, with each pot's share in one colour bar.
 - **Tap a pocket** to add money with +50, +100 or +500 (a coin drops in, and crossing 50%, 75% or 100% gets a small celebration), take money out, see its recent history, fill it from less important pots, change its importance, edit or delete it. Motion is turned off when your phone asks for reduced motion.
 - **Importance and due dates**: you choose the order (#1 is the most important). A "needed by" date is a reminder: the pocket is highlighted when the date is near and it's still short. **Protected** pockets never give money to others, and money only moves when you confirm it.
-- **Goals** with progress, deadlines and weekly targets
+- **Goals as journeys**: each goal is a path from the day you started to a flag on its deadline. A coin shows how far your savings have come, and a faint marker shows where you would need to be today to arrive on time, so "On track" or "Catch up" is visible at a glance. One line gives the weekly amount needed. Tap a goal to add or take out money, see its history, edit it (name, target, deadline, colour, icon) or delete it.
 
 **Insight**
 - Month-by-month overview, cash-flow chart, spending breakdown and a 30-day balance trend

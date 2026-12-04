@@ -151,10 +151,9 @@ function openPotSheet(pot, focusAdd) {
 }
 
 // Small celebrations: a coin drops into the pocket; crossing 50, 75 or 100% gets a burst and a word.
-function celebrate(before, after) {
-  const sheet = $("#potSheetBody");
+function celebrate(before, after, sheet = $("#potSheetBody"), coinSelector = ".pocket-at-sheet .pocket-coin") {
   if (motionOK()) {
-    const coin = sheet?.querySelector(".pocket-at-sheet .pocket-coin");
+    const coin = sheet?.querySelector(coinSelector);
     if (coin) { coin.classList.remove("drop"); void coin.getBoundingClientRect(); coin.classList.add("drop"); }
   }
   const crossed = [50, 75, 100].filter(m => before < m && after >= m).pop();
@@ -162,9 +161,9 @@ function celebrate(before, after) {
   if (motionOK() && sheet) {
     const burst = document.createElement("div"); burst.className = "burst"; burst.setAttribute("aria-hidden", "true");
     burst.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 360 / 14}deg;--d:${50 + (i % 3) * 14}px"></i>`).join("");
-    sheet.querySelector(".sheet-hero")?.appendChild(burst); setTimeout(() => burst.remove(), 1100);
+    (sheet.querySelector(".sheet-hero") || sheet).appendChild(burst); setTimeout(() => burst.remove(), 1100);
   }
-  return crossed === 100 ? "Pot full! Well done." : crossed === 75 ? "75%: almost there!" : "Halfway there!";
+  return crossed === 100 ? (sheet?.id === "goalSheetBody" ? "Goal reached! Well done." : "Pot full! Well done.") : crossed === 75 ? "75%: almost there!" : "Halfway there!";
 }
 
 // Adds money from your available balance to the pot (or takes it back out).

@@ -21,7 +21,8 @@ const demo = () => {
   return {
     accounts: [{ id: "main", name: "Main account", kind: "bank", opening: 12000 }, { id: "cash", name: "Cash", kind: "cash", opening: 1500 }],
     transactions: tx, rule: { type: "percent", amount: 10 }, monthlyLimit: 9000, onboarded: true,
-    goals: [{ id: "g1", name: "Summer trip", target: 8000, saved: 5200, deadline: d(4, 15), created: d(-4, 1) }, { id: "g2", name: "New laptop", target: 12000, saved: 3900, deadline: d(8, 1), created: d(-3, 1) }],
+    goals: [{ id: "g1", name: "Summer trip", target: 8000, saved: 5200, deadline: d(4, 15), created: d(-4, 1), color: "blue", icon: "plane" }, { id: "g2", name: "New laptop", target: 12000, saved: 3900, deadline: d(8, 1), created: d(-3, 1), color: "indigo", icon: "shopping" },
+      { id: "g3", name: "Driving licence", target: 4500, saved: 900, deadline: d(2, 10), created: d(-5, 1), color: "orange", icon: "transport" }],
     pots: [{ id: "p1", name: "Emergency fund", target: 30000, saved: 14250, color: "teal", icon: "shield", tag: "Essential", locked: true }, { id: "p3", name: "Car repair", target: 1800, saved: 700, color: "orange", icon: "transport", tag: "Important", due: d(0, tdy + 12) },
       { id: "p4", name: "Holiday", target: 3000, saved: 1400, color: "blue", icon: "plane", tag: "Travel", due: d(5, 1) }, { id: "p2", name: "Gifts", target: 2000, saved: 600, color: "pink", icon: "gift", tag: "Nice to have" }],
     budgets: [{ category: "Food", amount: 1600 }, { category: "Shopping", amount: 800 }, { category: "Transport", amount: 700 }],
