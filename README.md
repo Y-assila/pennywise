@@ -51,7 +51,7 @@ Track spending, plan bills, grow savings and print clear reports, with no bank c
 <td><img src="docs/screenshots/goals.webp" alt="Savings goals with progress and deadlines"></td>
 </tr>
 <tr>
-<td><b>Pots ranked by you</b>: put the most important first. A pot needed soon is highlighted, with a button to fill it from the pots below.</td>
+<td><b>Pockets that fill up</b>: each pot shows how full it is, and one line tells you what it needs. Tap one to add money, see its history or change its order.</td>
 <td><b>Goals</b>: targets with deadlines, the weekly amount needed, and an on-track or catch-up status.</td>
 </tr>
 <tr>
@@ -98,8 +98,9 @@ Track spending, plan bills, grow savings and print clear reports, with no bank c
 
 **Saving**
 - **Savings rule**: a percentage or fixed amount of every income goes to your emergency fund when the money arrives
-- **Pots ranked by importance**: you choose the order with the arrows; #1 is the most important. A pot can have a "needed by" date, which only works as a reminder: it is highlighted when the date is within 30 days and the pot is still short.
-- **Fill from less important pots**: on a short pot, see what each pot below it could give (least important first), change the amounts or untick a pot, then confirm. Money never moves on its own. **Protected** pots are never offered. Every move shows in Savings activity and can be undone.
+- **Pockets**: each savings pot is a stitched pocket that fills up with its colour, with marks at 25, 50 and 75%. One line under it says what matters: "1,100 MAD needed in 12 days", "77 MAD a week to be ready on time" or "Full in about 8 months at your pace". A strip on top shows all pockets as one bar.
+- **Tap a pocket** to add money with +50, +100 or +500 (a coin drops in, and crossing 50%, 75% or 100% gets a small celebration), take money out, see its recent history, fill it from less important pots, change its importance, edit or delete it. Motion is turned off when your phone asks for reduced motion.
+- **Importance and due dates**: you choose the order (#1 is the most important). A "needed by" date is a reminder: the pocket is highlighted when the date is near and it's still short. **Protected** pockets never give money to others, and money only moves when you confirm it.
 - **Goals** with progress, deadlines and weekly targets
 
 **Insight**

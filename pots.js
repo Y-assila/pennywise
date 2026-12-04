@@ -36,30 +36,164 @@ function recentTopUps(pot) {
   return data.transfers.filter(t => t.group && t.amount > 0 && t.destination === `pot:${pot.id}` && daysUntil(t.date) >= -7).reduce((sum, t) => sum + t.amount, 0);
 }
 
+/* ---------- Pockets: each pot is a stitched pocket that fills up (the logo's idea) ---------- */
+const potColor = pot => ({ coral: "var(--coral)", purple: "var(--purple)", yellow: "var(--yellow)" })[pot.color] || "var(--teal)";
+const potPct = pot => Math.max(0, Math.min(100, Math.round(pot.saved / pot.target * 100)));
+const potMilestones = [25, 50, 75, 100];
+const motionOK = () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const pocketLevels = {}; // last fill shown for each pot, so a change animates from where it was
+
+// Average money added per month over the last 90 days (top-ups from other pots included).
+function potPace(pot) {
+  const added = data.transfers.filter(t => t.destination === `pot:${pot.id}` && t.amount > 0 && daysUntil(t.date) >= -90 && daysUntil(t.date) <= 0).reduce((sum, t) => sum + t.amount, 0);
+  return added / 3;
+}
+
+// One line that says where the pot stands and what would get it there.
+function potStatus(pot) {
+  const short = potShort(pot), days = pot.due ? daysUntil(pot.due) : null, pace = potPace(pot);
+  if (short <= 0) return { text: tr("Full. Well done!"), tone: "done" };
+  if (days !== null && days < 0) return { text: tr("Was due {d}", { d: dateAtNoon(pot.due).toLocaleDateString(locale(), { month: "short", day: "numeric" }) }), tone: "late" };
+  if (days === 0) return { text: tr("Needed today · {m} short", { m: money(short) }), tone: "soon" };
+  if (days !== null && days <= dueSoonDays) return { text: tr("{m} needed in {n} days", { m: money(short), n: days }), tone: "soon", plan: tr("About {m} a day", { m: money(Math.ceil(short / days)) }) };
+  if (days !== null) { const weeks = Math.max(1, Math.round(days / 7)); return { text: tr("{m} a week to be ready on time", { m: money(Math.ceil(short / weeks)) }), tone: "plan" }; }
+  if (pace > 0) { const months = Math.max(1, Math.ceil(short / pace)); return { text: tr(months === 1 ? "Full in about a month at your pace" : "Full in about {n} months at your pace", { n: months }), tone: "pace" }; }
+  return { text: tr("{m} to go", { m: money(short) }), tone: "" };
+}
+
+function pocketSVG(pot, size = "card") {
+  const pct = potPct(pot), id = `pk-${size}-${String(pot.id).replace(/[^\w-]/g, "")}`, from = pocketLevels[`${size}:${pot.id}`] ?? 0;
+  // Fill by area, not height: the pocket narrows to a point, so equal heights hold unequal amounts.
+  const width = 92, top = 30, waist = 92, tip = 122, vArea = width * (tip - waist) / 2, total = width * (waist - top) + vArea;
+  const level = p => { const area = p / 100 * total; return area <= vArea ? tip - Math.sqrt(area * 2 * (tip - waist) / width) : waist - (area - vArea) / width; };
+  const pocket = "M14 30H106V92c0 4-2 7-5.5 9L64 122a8 8 0 0 1-8 0L19.5 101C16 99 14 96 14 92Z";
+  const ticks = [25, 50, 75].map(m => `<line x1="96" x2="104" y1="${level(m)}" y2="${level(m)}" class="pocket-tick${pct >= m ? " reached" : ""}"/>`).join("");
+  return `<svg class="pocket pocket-at-${size}" viewBox="0 0 120 132" aria-hidden="true" focusable="false">
+    <defs><clipPath id="${id}"><path d="${pocket}"/></clipPath></defs>
+    <g class="pocket-coin${pct > 0 ? " show" : ""}"><circle cx="60" cy="22" r="14"/><circle cx="60" cy="22" r="8" class="pocket-coin-ring"/></g>
+    <path d="${pocket}" class="pocket-bg"/>
+    <g clip-path="url(#${id})"><g class="pocket-liquid" data-key="${size}:${h(pot.id)}" data-from="${level(from) - 6}" data-to="${level(pct) - 6}" data-pct="${pct}" style="transform:translateY(${level(from) - 6}px)">
+      <path class="pocket-wave" d="M-60 6Q-45 0-30 6T0 6T30 6T60 6T90 6T120 6T150 6T180 6V140H-60Z"/></g></g>
+    <path d="M30 44v46l30 17 30-17V44" class="pocket-stitch"/>${ticks}
+    <path d="${pocket}" class="pocket-edge"/>
+  </svg>`;
+}
+
 function potCardMarkup(pot, index) {
-  const pct = Math.min(100, Math.round(pot.saved / pot.target * 100));
-  const color = pot.color === "coral" ? "var(--coral)" : pot.color === "purple" ? "var(--purple)" : pot.color === "yellow" ? "var(--yellow)" : "var(--teal)";
-  const count = data.pots.length, short = potShort(pot), soon = potDueSoon(pot), received = recentTopUps(pot), canFill = short > 0 && fillPlan(pot).length > 0;
-  let due = "";
-  if (pot.due) {
-    const days = daysUntil(pot.due), date = h(dateAtNoon(pot.due).toLocaleDateString(locale(), { month: "short", day: "numeric", year: "numeric" }));
-    const state = days < 0 ? tr("Was due {d}", { d: date }) : short <= 0 ? tr("Ready · needed by {d}", { d: date }) : days === 0 ? tr("Needed today · {m} short", { m: money(short) }) : tr("Needed by {d} · {n} days left", { d: date, n: days });
-    due = `<p class="pot-due${soon ? " short" : short <= 0 && days >= 0 ? " ready" : ""}">${iconMarkup("bell")}<span>${h(state)}</span></p>`;
+  const pct = potPct(pot), status = potStatus(pot), soon = potDueSoon(pot);
+  return `<article class="pocket-card${pct >= 100 ? " full" : ""}${soon ? " due-soon" : ""}" style="--c:${potColor(pot)}" data-pot="${h(pot.id)}">
+    <button type="button" class="pocket-open" data-open-pot="${h(pot.id)}" aria-label="${h(tr("Open {n}", { n: pot.name }))}, ${h(money(pot.saved))} ${h(tr("of {m}", { m: money(pot.target) }))}"></button>
+    <div class="pocket-top"><span class="pot-rank" title="${h(tr("Importance"))}">#${index + 1}</span>${pot.locked ? `<span class="pocket-lock" title="${h(tr("Protected"))}">${h(tr("Protected"))}</span>` : ""}${soon ? `<span class="pocket-soon" aria-hidden="true"></span>` : ""}</div>
+    ${pocketSVG(pot)}
+    <h3 class="pocket-name">${h(pot.name)}</h3>
+    <p class="pocket-amount"><strong>${money(pot.saved)}</strong><span>${h(tr("of {m}", { m: money(pot.target) }))} · ${pct}%</span></p>
+    <p class="pocket-status ${status.tone}">${h(status.text)}</p>
+    <button type="button" class="pocket-add" data-add-pot="${h(pot.id)}">＋ ${h(tr("Add"))}</button>
+  </article>`;
+}
+
+// The strip above the pockets: where your saved money sits, one colour per pot.
+function renderPotsStrip() {
+  const box = $("#potsStrip"); if (!box) return;
+  const total = data.pots.reduce((sum, p) => sum + p.saved, 0);
+  if (!data.pots.length) { box.innerHTML = ""; return; }
+  const segments = data.pots.filter(p => p.saved > 0).map(p => `<i style="--c:${potColor(p)};flex-grow:${p.saved}" title="${h(p.name)} · ${h(money(p.saved))}"></i>`).join("");
+  box.innerHTML = `<div class="strip-head"><strong>${h(money(total))}</strong><span>${h(tr(data.pots.length === 1 ? "in {n} pocket" : "in {n} pockets", { n: data.pots.length }))}</span></div>
+    <div class="strip-bar" role="img" aria-label="${h(data.pots.map(p => `${p.name} ${money(p.saved)}`).join(", "))}">${segments || "<i class=\"empty\"></i>"}</div>
+    <div class="strip-legend">${data.pots.map(p => `<span><i style="--c:${potColor(p)}"></i>${h(p.name)}</span>`).join("")}</div>`;
+}
+
+// Fill levels rise smoothly from where they were to where they are now.
+function animatePockets(root = document) {
+  root.querySelectorAll(".pocket-liquid").forEach(g => {
+    const to = Number(g.dataset.to), key = g.dataset.key;
+    if (!motionOK()) { g.style.transform = `translateY(${to}px)`; pocketLevels[key] = Number(g.dataset.pct); return; }
+    const frame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : fn => setTimeout(fn, 16);
+    frame(() => frame(() => { g.style.transform = `translateY(${to}px)`; })); // two frames: the start level is drawn first, then it rises
+    pocketLevels[key] = Number(g.dataset.pct);
+  });
+}
+
+/* ---------- The pot sheet: everything about one pot ---------- */
+let sheetPotId = null;
+function potHistory(pot) {
+  return data.transfers.filter(t => t.destination === `pot:${pot.id}`).sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id))).slice(0, 6).map(t => {
+    const other = t.group ? data.transfers.find(x => x.group === t.group && x !== t) : null, otherPot = other ? data.pots.find(p => `pot:${p.id}` === other.destination) : null;
+    const label = t.automatic || String(t.id).startsWith("rule-") ? tr("Savings rule") : other ? tr(t.amount > 0 ? "From {n}" : "To {n}", { n: otherPot ? otherPot.name : tr("Deleted") }) : tr(t.amount > 0 ? "Added" : "Taken out");
+    return `<li><span>${h(dateAtNoon(t.date).toLocaleDateString(locale(), { month: "short", day: "numeric" }))}</span><span>${h(label)}</span><strong class="${t.amount > 0 ? "in" : "out"}"><bdi dir="ltr">${t.amount > 0 ? "+" : "−"}${h(money(Math.abs(t.amount)))}</bdi></strong></li>`;
+  }).join("");
+}
+
+function renderPotSheet() {
+  const pot = data.pots.find(p => p.id === sheetPotId), box = $("#potSheetBody");
+  if (!pot) { if ($("#potSheetModal").classList.contains("open")) closeModals(); return; }
+  const index = data.pots.indexOf(pot), pct = potPct(pot), status = potStatus(pot), canFill = potShort(pot) > 0 && fillPlan(pot).length > 0, history = potHistory(pot);
+  $("#potSheetTitle").textContent = pot.name; $("#potSheetRank").textContent = `#${index + 1}`;
+  $("#potSheetLock").className = pot.locked ? "pocket-lock" : ""; $("#potSheetLock").textContent = pot.locked ? tr("Protected") : "";
+  $("#potSheetModal .modal").style.setProperty("--c", potColor(pot));
+  box.innerHTML = `<div class="sheet-hero">${pocketSVG(pot, "sheet")}<div><p class="sheet-amount">${money(pot.saved)}</p><p class="muted">${h(tr("of {m}", { m: money(pot.target) }))}</p>
+      <ol class="milestones" aria-label="${h(tr("Milestones"))}">${potMilestones.map(m => `<li class="${pct >= m ? "reached" : ""}">${m}%</li>`).join("")}</ol></div></div>
+    <p class="pocket-status ${status.tone}">${h(status.text)}${status.plan ? ` · ${h(status.plan)}` : ""}</p>
+    <div class="sheet-add"><div class="chips">${[50, 100, 500].map(v => `<button type="button" class="chip" data-quick="${v}">+${h(money(v).replace(/[.,]00(?=\D*$)/, ""))}</button>`).join("")}</div>
+      <form id="potQuickForm" class="quick-form"><input type="number" id="potQuickAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="${h(tr("Other amount"))}" aria-label="${h(tr("Amount"))}"><button class="primary-btn" type="submit">${h(tr("Add"))}</button><button class="text-btn" type="button" id="potTakeOut">${h(tr("Take out"))}</button></form>
+      ${canFill ? `<button type="button" class="${potDueSoon(pot) ? "secondary-btn" : "text-btn"} fill-pot" data-id="${h(pot.id)}">${h(tr("Fill from less important pots"))}</button>` : ""}</div>
+    ${history ? `<h3 class="sheet-sub">${h(tr("Recent"))}</h3><ul class="pot-history">${history}</ul>` : ""}
+    <div class="sheet-actions"><button type="button" class="text-btn pot-move" data-dir="-1" data-id="${h(pot.id)}" ${index === 0 ? "disabled" : ""}>↑ ${h(tr("More important"))}</button><button type="button" class="text-btn pot-move" data-dir="1" data-id="${h(pot.id)}" ${index === data.pots.length - 1 ? "disabled" : ""}>↓ ${h(tr("Less important"))}</button><button type="button" class="text-btn edit-pot" data-id="${h(pot.id)}">${h(tr("Edit"))}</button><button type="button" class="text-btn delete-pot" data-id="${h(pot.id)}">${h(tr("Delete"))}</button></div>`;
+  animatePockets(box);
+}
+
+function openPotSheet(pot, focusAdd) {
+  sheetPotId = pot.id; renderPotSheet(); openOnly("#potSheetModal");
+  if (focusAdd) setTimeout(() => $("#potQuickAmount")?.focus(), 60);
+}
+
+// Small celebrations: a coin drops into the pocket; crossing 50, 75 or 100% gets a burst and a word.
+function celebrate(before, after) {
+  const sheet = $("#potSheetBody");
+  if (motionOK()) {
+    const coin = sheet?.querySelector(".pocket-at-sheet .pocket-coin");
+    if (coin) { coin.classList.remove("drop"); void coin.getBoundingClientRect(); coin.classList.add("drop"); }
   }
-  const note = received ? `<span class="pot-note received">${h(tr("Received {m} from less important pots", { m: money(received) }))}</span>` : "";
-  // Prominent when the pot is needed soon, a quiet link otherwise: you can always fill a short pot.
-  const fill = canFill ? `<button type="button" class="${soon ? "secondary-btn" : "text-btn quiet"} fill-pot" data-id="${h(pot.id)}">${h(tr("Fill from less important pots"))}</button>` : "";
-  return `<div class="pot-card${pct >= 100 ? " full" : ""}${soon ? " due-soon" : ""}" style="--c:${color};--pct:${pct}">
-    <div class="pot-head"><span class="pot-rank" title="${h(tr("Importance"))}">#${index + 1}</span><span class="pot-icon ${h(pot.color)}">${iconMarkup("savings")}</span>
-      <span class="pot-order"><button type="button" class="icon-btn pot-move" data-dir="-1" data-id="${h(pot.id)}" aria-label="${h(tr("More important"))}" title="${h(tr("More important"))}" ${index === 0 ? "disabled" : ""}>↑</button><button type="button" class="icon-btn pot-move" data-dir="1" data-id="${h(pot.id)}" aria-label="${h(tr("Less important"))}" title="${h(tr("Less important"))}" ${index === count - 1 ? "disabled" : ""}>↓</button></span>
-      <span class="mini-ring" style="--pct:${pct}"><b>${pct}%</b></span></div>
-    <h3>${h(pot.name)}${pot.locked ? ` <span class="badge pot-lock">${h(tr("Protected"))}</span>` : ""}</h3>
-    <div class="pot-amount">${money(pot.saved)} <span>${h(tr("of {m}", { m: money(pot.target) }))}</span></div>
-    <div class="progress"><span style="width:${pct}%"></span></div>
-    ${due}${note}${fill}
-    <div class="pot-footer"><span>${h(tr("Progress"))}</span><strong>${h(tr("{m} to go", { m: money(short) }))}</strong></div>
-    <div class="pot-actions"><button class="text-btn transfer-btn" data-destination="pot:${h(pot.id)}">＋ ${h(tr("Move money"))}</button><button class="text-btn edit-pot" data-id="${h(pot.id)}">${h(tr("Edit"))}</button><button class="text-btn delete-pot" data-id="${h(pot.id)}">${h(tr("Delete"))}</button></div>
-  </div>`;
+  const crossed = [50, 75, 100].filter(m => before < m && after >= m).pop();
+  if (!crossed) return null;
+  if (motionOK() && sheet) {
+    const burst = document.createElement("div"); burst.className = "burst"; burst.setAttribute("aria-hidden", "true");
+    burst.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 360 / 14}deg;--d:${50 + (i % 3) * 14}px"></i>`).join("");
+    sheet.querySelector(".sheet-hero")?.appendChild(burst); setTimeout(() => burst.remove(), 1100);
+  }
+  return crossed === 100 ? "Pot full! Well done." : crossed === 75 ? "75%: almost there!" : "Halfway there!";
+}
+
+// Adds money from your available balance to the pot (or takes it back out).
+function changePot(pot, amount, takeOut) {
+  amount = round2(amount);
+  if (!(amount > 0)) return toast("Enter a valid amount.");
+  if (takeOut && amount > pot.saved) return toast("You can't withdraw more than is saved there.");
+  if (!takeOut && amount > allBalance()) return toast("Transfer amount exceeds your available balance.");
+  const before = potPct(pot);
+  pushUndo(); pot.saved = round2(pot.saved + (takeOut ? -amount : amount));
+  data.transfers.push({ id: `transfer-${Date.now()}`, amount: takeOut ? -amount : amount, date: todayKey(), destination: `pot:${pot.id}` });
+  save(); render();
+  const word = takeOut ? null : celebrate(before, potPct(pot));
+  toast(word || (takeOut ? tr("{m} back in your balance.", { m: money(amount) }) : tr("{m} added to {n}.", { m: money(amount), n: pot.name })), "success", { undo: true });
+}
+
+document.addEventListener("click", event => {
+  const open = event.target.closest("[data-open-pot], [data-add-pot]");
+  if (open) { const pot = data.pots.find(p => String(p.id) === (open.dataset.openPot || open.dataset.addPot)); if (pot) openPotSheet(pot, Boolean(open.dataset.addPot)); return; }
+  const quick = event.target.closest("[data-quick]");
+  if (quick) { const pot = data.pots.find(p => p.id === sheetPotId); if (pot) changePot(pot, Number(quick.dataset.quick)); return; }
+  if (event.target.closest("#potTakeOut")) { const pot = data.pots.find(p => p.id === sheetPotId), amount = number($("#potQuickAmount").value); if (!pot) return; if (!amount) { toast("Enter an amount to take out."); $("#potQuickAmount").focus(); return; } changePot(pot, amount, true); }
+});
+document.addEventListener("submit", event => {
+  if (event.target.id !== "potQuickForm") return;
+  event.preventDefault(); const pot = data.pots.find(p => p.id === sheetPotId); if (pot) changePot(pot, number($("#potQuickAmount").value));
+});
+
+// Called after the pots grid is drawn.
+function afterPotsRender() {
+  renderPotsStrip(); animatePockets($("#potsGrid"));
+  if ($("#potSheetModal")?.classList.contains("open")) renderPotSheet();
 }
 
 /* ---------- Fill from less important pots (you confirm every move) ---------- */
@@ -69,7 +203,7 @@ function openFill(pot) {
   $("#fillTitle").textContent = tr("Fill {n}", { n: pot.name });
   $("#fillIntro").textContent = tr("{n} needs {m}. Choose what each less important pot gives.", { n: pot.name, m: money(potShort(pot)) });
   $("#fillList").innerHTML = fillPlan(pot).map(({ donor, amount }) => `<div class="fill-row"><label class="check-row"><input type="checkbox" checked data-donor="${h(donor.id)}"> <span><strong>${h(donor.name)}</strong> <small class="muted">#${data.pots.indexOf(donor) + 1} · ${h(tr("{m} saved", { m: money(donor.saved) }))}</small></span></label><input type="number" min="0" step="0.01" max="${donor.saved}" value="${amount}" data-amount="${h(donor.id)}" aria-label="${h(tr("Amount from {n}", { n: donor.name }))}"></div>`).join("");
-  updateFillTotal(); openModal("#fillModal");
+  updateFillTotal(); openOnly("#fillModal");
 }
 function fillChoices() {
   return $$("#fillList .fill-row").map(row => {
@@ -101,7 +235,7 @@ function openPotForm(pot) {
   $("#potModalTitle").textContent = tr(pot ? "Edit savings pot" : "New savings pot");
   $("#potSubmit").textContent = tr(pot ? "Save pot" : "Create pot");
   if (pot) { $("#potName").value = pot.name; $("#potTarget").value = pot.target; $("#potColor").value = pot.color; $("#potDue").value = pot.due || ""; $("#potLocked").checked = pot.locked; }
-  openModal("#potModal");
+  openOnly("#potModal");
 }
 $("#addPotBtn").onclick = () => openPotForm(null);
 $("#potForm").onsubmit = event => {
