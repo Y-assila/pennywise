@@ -16,6 +16,7 @@ function loadPage(page, scripts, { lang = "en" } = {}) {
   window.indexedDB = indexedDB;
   window.IDBKeyRange = IDBKeyRange;
   Object.defineProperty(window, "crypto", { value: require("crypto").webcrypto, configurable: true });
+  window.TextEncoder = require("util").TextEncoder; // browsers have it; the password code needs it
   // The app checks the date every minute; unref the timer so a finished test file can exit.
   window.setInterval = (fn, ms) => setInterval(fn, ms).unref();
   window.localStorage.setItem("pennywise-lang", lang);

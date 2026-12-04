@@ -179,6 +179,15 @@ const TRIPLES = [
   ["{n} transaction added from SMS.", "{n} transaction ajoutée depuis un SMS.", () => "أُضيفت معاملة واحدة من رسالة."], ["{n} transactions added from SMS.", "{n} transactions ajoutées depuis des SMS.", "أُضيفت {n} معاملات من الرسائل."],
   ["Paste with a long press in the box (or Ctrl+V).", "Collez avec un appui long dans la zone (ou Ctrl+V).", "الصق بالضغط المطوّل داخل الخانة (أو Ctrl+V)."],
   ["Edit transaction", "Modifier la transaction", "تعديل المعاملة"],
+  /* change password */
+  ["KEEP IT PRIVATE", "GARDEZ-LE PRIVÉ", "حافظ على خصوصيتك"], ["Current password", "Mot de passe actuel", "كلمة المرور الحالية"], ["New password", "Nouveau mot de passe", "كلمة المرور الجديدة"], ["Confirm new password", "Confirmer le nouveau mot de passe", "تأكيد كلمة المرور الجديدة"],
+  ["At least 8 characters. A short sentence is easy to remember and hard to guess.", "Au moins 8 caractères. Une courte phrase est facile à retenir et difficile à deviner.", "8 أحرف على الأقل. الجملة القصيرة سهلة التذكر وصعبة التخمين."],
+  ["There is no password recovery: if you forget it, this data can't be opened. Export a backup first if you're unsure.", "Aucune récupération n’est possible : si vous l’oubliez, ces données ne pourront pas être ouvertes. Exportez d’abord une sauvegarde en cas de doute.", "لا توجد طريقة لاسترجاع كلمة المرور: إن نسيتها فلن يمكن فتح هذه البيانات. صدّر نسخة احتياطية أولاً إن لم تكن متأكداً."],
+  ["Too short: {n} more characters", "Trop court : encore {n} caractères", "قصيرة جداً: أضف {n} أحرف"], ["Checking…", "Vérification…", "جارٍ التحقق…"], ["Password changed.", "Mot de passe modifié.", "تم تغيير كلمة المرور."],
+  ["Show", "Afficher", "إظهار"], ["Hide", "Masquer", "إخفاء"], ["Weak", "Faible", "ضعيفة"], ["Okay", "Correct", "مقبولة"], ["Good", "Bon", "جيدة"], ["Strong", "Fort", "قوية"],
+  ["Enter your current password.", "Saisissez votre mot de passe actuel.", "أدخل كلمة المرور الحالية."], ["The new password needs at least 8 characters.", "Le nouveau mot de passe doit contenir au moins 8 caractères.", "يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل."],
+  ["Choose a new password that's different from the current one.", "Choisissez un mot de passe différent de l’actuel.", "اختر كلمة مرور مختلفة عن الحالية."], ["The two new passwords don't match.", "Les deux nouveaux mots de passe ne correspondent pas.", "كلمتا المرور الجديدتان غير متطابقتين."],
+  ["That's not your current password.", "Ce n’est pas votre mot de passe actuel.", "هذه ليست كلمة المرور الحالية."], ["The password couldn't be changed. Try again.", "Le mot de passe n’a pas pu être modifié. Réessayez.", "تعذر تغيير كلمة المرور. حاول مرة أخرى."],
   /* goals as journeys */
   ["Reached. Well done!", "Atteint. Bravo !", "تحقق. أحسنت!"], ["Deadline passed · {m} to go", "Échéance dépassée · il reste {m}", "انتهى الموعد · بقي {m}"], ["Due today · {m} to go", "Pour aujourd’hui · il reste {m}", "مستحق اليوم · بقي {m}"],
   ["Next: {n} in {d} days", "Prochain : {n} dans {d} jours", "التالي: {n} خلال {d} يوماً"], ["Reached", "Atteint", "تحقق"],

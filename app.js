@@ -214,18 +214,58 @@ async function initAuth() {
   };
 }
 
-async function changePassword() {
-  const current = prompt(tr("Enter your current local password."));
-  if (current === null) return;
-  if (!activeProfile || !await passwordMatches(current, activeProfile.password)) return toast("Current password is incorrect.");
-  const next = prompt(tr("Enter a new password (at least 8 characters)."));
-  if (next === null) return;
-  const confirmation = prompt(tr("Confirm the new password."));
-  if (next.length < 8 || next !== confirmation) return toast("New passwords must match and be at least 8 characters.");
-  activeProfile.password = await passwordRecord(next);
-  await putProfile(activeProfile);
-  toast("Local password changed.");
+// A real form instead of browser pop-ups: hidden fields with Show/Hide, a strength meter, errors next to the form.
+function changePassword() {
+  if (!activeProfile) return;
+  $("#passwordForm").reset(); $("#pwError").textContent = ""; $("#pwUser").value = activeProfile.username || "";
+  $$("#passwordForm .pw-toggle").forEach(button => { const input = $(`#${button.dataset.pwToggle}`); input.type = "password"; button.textContent = tr("Show"); button.setAttribute("aria-pressed", "false"); });
+  $$("#passwordForm [aria-invalid]").forEach(input => input.removeAttribute("aria-invalid"));
+  updatePasswordStrength(); openOnly("#passwordModal");
+  if (window.matchMedia?.("(pointer: fine)").matches) setTimeout(() => $("#pwCurrent").focus(), 50);
 }
+function passwordScore(value) {
+  if (!value) return 0;
+  let score = value.length >= 8 ? 1 : 0;
+  if (value.length >= 12) score += 1;
+  if (value.length >= 16 || (/\s/.test(value.trim()) && value.length >= 12)) score += 1; // long, or a sentence
+  if ([/[a-z]/, /[A-Z]/, /\d/, /[^\w\s]/].filter(r => r.test(value)).length >= 3) score += 1;
+  return Math.min(4, score);
+}
+function updatePasswordStrength() {
+  const value = $("#pwNew").value, score = passwordScore(value);
+  $$("#pwMeter i").forEach((bar, i) => bar.classList.toggle("on", i < score));
+  $("#pwMeter").dataset.score = String(score);
+  $("#pwStrength").textContent = !value ? "" : value.length < 8 ? tr("Too short: {n} more characters", { n: 8 - value.length }) : tr(["Weak", "Weak", "Okay", "Good", "Strong"][score]);
+}
+function passwordError(message, field) {
+  $("#pwError").textContent = tr(message);
+  $$("#passwordForm [aria-invalid]").forEach(input => input.removeAttribute("aria-invalid"));
+  if (field) { $(field).setAttribute("aria-invalid", "true"); $(field).focus(); $(field).select?.(); }
+}
+$("#pwNew").addEventListener("input", updatePasswordStrength);
+$("#passwordForm").addEventListener("input", event => { if (event.target.getAttribute("aria-invalid")) { event.target.removeAttribute("aria-invalid"); $("#pwError").textContent = ""; } });
+$("#passwordForm").addEventListener("click", event => {
+  const button = event.target.closest(".pw-toggle"); if (!button) return;
+  const input = $(`#${button.dataset.pwToggle}`), show = input.type === "password";
+  input.type = show ? "text" : "password"; button.textContent = tr(show ? "Hide" : "Show"); button.setAttribute("aria-pressed", String(show));
+});
+$("#passwordForm").onsubmit = async event => {
+  event.preventDefault();
+  const current = $("#pwCurrent").value, next = $("#pwNew").value, confirmation = $("#pwConfirm").value;
+  if (!current) return passwordError("Enter your current password.", "#pwCurrent");
+  if (next.length < 8) return passwordError("The new password needs at least 8 characters.", "#pwNew");
+  if (next === current) return passwordError("Choose a new password that's different from the current one.", "#pwNew");
+  if (next !== confirmation) return passwordError("The two new passwords don't match.", "#pwConfirm");
+  const submit = $("#pwSubmit"); submit.disabled = true; submit.textContent = tr("Checking…");
+  try {
+    if (!await passwordMatches(current, activeProfile.password)) return passwordError("That's not your current password.", "#pwCurrent");
+    activeProfile.password = await passwordRecord(next);
+    await putProfile(activeProfile);
+    closeModals(); toast("Password changed.", "success");
+  } catch (error) {
+    console.warn("Password change failed.", error); passwordError("The password couldn't be changed. Try again.");
+  } finally { submit.disabled = false; submit.textContent = tr("Change password"); }
+};
 
 function lockApp() {
   unlocked = false; activeProfile = null; undoStack.length = 0; data = cleanData(seed); render();
